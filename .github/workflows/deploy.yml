@@ -19,3 +19,5 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           server-dir: /subdomeny/novy/
+          security: loose
+          parallel-limit: 1
