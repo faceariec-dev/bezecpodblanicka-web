@@ -172,6 +172,8 @@ function bp_import_file( $file, $parent, $subdir, $meta, $base_dir ) {
 		copy( $path, $tmp );
 	}
 
+	// Náhledy PDF při importu nevytvářet (zdržuje a na hostingu chybí Ghostscript).
+	add_filter( 'fallback_intermediate_image_sizes', '__return_empty_array', 99 );
 	$dir = function ( $d ) use ( $subdir ) {
 		$d['subdir'] = $subdir;
 		$d['path']   = $d['basedir'] . $subdir;
@@ -182,6 +184,7 @@ function bp_import_file( $file, $parent, $subdir, $meta, $base_dir ) {
 	$title = trim( (string) ( $file['popis'] ?? '' ) );
 	$id    = media_handle_sideload( array( 'name' => $name, 'tmp_name' => $tmp ), $parent, $title ?: null, array( 'meta_input' => $meta ) );
 	remove_filter( 'upload_dir', $dir );
+	remove_filter( 'fallback_intermediate_image_sizes', '__return_empty_array', 99 );
 	if ( file_exists( $tmp ) ) {
 		wp_delete_file( $tmp );
 	}
@@ -346,7 +349,10 @@ function bp_import_step( $data, $cursor, $opt ) {
 		$foto  = (int) ( $cursor['foto'] ?? 0 );
 		if ( 0 === $foto ) {
 			$err = bp_import_result_files( $id, $z, $data['_dir'] );
-			$old = array_filter( array_merge( array( $z['klic'] ?? '' ), (array) ( $z['stare_adresy'] ?? array() ) ) );
+			// Klíč s # (závod bez vlastní stránky na starém webu) není adresa, nepřesměrovává se.
+			$old = array_filter( array_merge( array( $z['klic'] ?? '' ), (array) ( $z['stare_adresy'] ?? array() ) ), function ( $a ) {
+				return $a && false === strpos( $a, '#' );
+			} );
 			if ( $old ) {
 				bp_import_add_redirects( array_fill_keys( $old, bp_import_rel( get_permalink( $id ) ) ) );
 			}

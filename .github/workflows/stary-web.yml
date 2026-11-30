@@ -6,7 +6,7 @@ on:
   push:
     branches: ['claude/**']
     paths: ['migrace/**', '.github/workflows/stary-web.yml']
-  workflow_dispatch:
+  workflow_dispatch:   # ruční spuštění navíc zkušebně naimportuje ročník 2019 do čistého WordPressu
 
 permissions:
   contents: write
@@ -46,6 +46,7 @@ jobs:
           python3 migrace/zpracovat.py /tmp/web/www.bezecpodblanicka.cz migrace/vystup/import.json
 
       - name: Zkušební import do čistého WordPressu (jeden ročník i s fotkami)
+        if: github.event_name == 'workflow_dispatch'
         env:
           ROK: '2019'
         run: |
