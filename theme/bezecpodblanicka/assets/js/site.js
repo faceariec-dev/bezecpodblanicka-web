@@ -1,5 +1,18 @@
 /* Střídání fotek na úvodu, fotka přes celou obrazovku, živé hledání v pořadí. */
 (function () {
+	// Hamburger menu na mobilu.
+	var head = document.querySelector('header.site'), tog = head && head.querySelector('.menu-toggle');
+	if (tog) {
+		var setMenu = function (open) { head.classList.toggle('open', open); tog.setAttribute('aria-expanded', open); };
+		tog.addEventListener('click', function () { setMenu(!head.classList.contains('open')); });
+		document.addEventListener('keydown', function (e) {
+			if (e.key === 'Escape' && head.classList.contains('open')) { setMenu(false); tog.focus(); }
+		});
+		document.addEventListener('click', function (e) { if (!head.contains(e.target)) { setMenu(false); } });
+		head.querySelector('nav.main').addEventListener('click', function (e) { if (e.target.closest('a')) { setMenu(false); } });
+		window.matchMedia('(min-width: 901px)').addEventListener('change', function (m) { if (m.matches) { setMenu(false); } });
+	}
+
 	var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	// Fotky na pozadí úvodu.
