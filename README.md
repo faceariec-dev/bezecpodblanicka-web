@@ -54,10 +54,13 @@ Stránka **Kontakt** se vytvoří sama při aktivaci pluginu. Menu se vypíše s
 
 ## Co zatím chybí
 
-- **Převod archivu 2016–2026** ze současného Drupalu (závody, výsledky, fotky). Potřebuji zálohu databáze a souborů, nebo přístup na hosting; převod udělám skriptem.
 - **Automatický výpočet pořadí** z importovaných výsledků (fáze 3 podle auditu). Teď se pořadí nahrává jako hotový XLSX.
 - Vektorové logo (SVG) a skutečné fotky z galerie místo ukázkové fotky v hlavičce.
 - PDF termínovky se zatím nahrává ručně (pole u ročníku), negeneruje se.
+
+## Převod archivu ze starého webu
+
+Archiv 2016–2026 ze starého Drupalu (závody, výsledky, fotky, konečná pořadí, staré adresy) převádí složka `migrace/` (viz `migrace/README.md`). Výsledek je `migrace/vystup/import.json`, který se nahraje v **Závody → Import ze starého webu** (nebo `wp bp import import.json`). Fotky a soubory si web stáhne sám ze starého webu, import jde spustit opakovaně.
 
 ## Vyzkoušení na počítači
 

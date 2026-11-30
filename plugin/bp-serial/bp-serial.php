@@ -29,6 +29,7 @@ require_once BP_DIR . 'includes/contact.php';
 require_once BP_DIR . 'includes/settings.php';
 require_once BP_DIR . 'includes/redirects.php';
 require_once BP_DIR . 'includes/page-cache.php';
+require_once BP_DIR . 'includes/import.php';
 
 register_activation_hook( __FILE__, 'bp_activate' );
 register_deactivation_hook( __FILE__, 'flush_rewrite_rules' );

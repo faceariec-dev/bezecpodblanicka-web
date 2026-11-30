@@ -1,0 +1,100 @@
+name: Stažení starého webu (archiv)
+
+# Projde starý web bezecpodblanicka.cz (jen čtení) a výsledek uloží do větve,
+# ze které běží. Spouští se při změně souborů v migrace/ nebo ručně.
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['migrace/**', '.github/workflows/stary-web.yml']
+  workflow_dispatch:   # ruční spuštění navíc zkušebně naimportuje ročník 2019 do čistého WordPressu
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stary-web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  stahnout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Stažení stránek (HTML, bez obrázků)
+        run: |
+          mkdir -p /tmp/web
+          cd /tmp/web
+          wget --recursive --level=6 --no-parent --no-verbose \
+            --domains=www.bezecpodblanicka.cz,bezecpodblanicka.cz \
+            --reject-regex='(/user|/admin|/node/add|/comment/reply|/search|/filter/tips|\?destination=|/rss\.xml|/feed)' \
+            --reject='jpg,jpeg,JPG,JPEG,png,PNG,gif,webp,pdf,PDF,xls,xlsx,XLS,doc,docx,zip,mp4,css,js,ico,svg,woff,woff2,ttf' \
+            --wait=0.2 --tries=3 --timeout=30 -e robots=off \
+            --user-agent='Mozilla/5.0 (archiv bezecpodblanicka)' \
+            https://www.bezecpodblanicka.cz/ \
+            https://www.bezecpodblanicka.cz/fotogalerie \
+            $(for y in $(seq 2016 2026); do echo https://www.bezecpodblanicka.cz/vysledky-zavodu/$y https://www.bezecpodblanicka.cz/fotogalerie/$y; done) \
+            || true
+          find . -type f | wc -l
+          du -sh .
+
+      - name: Zpracování do import.json
+        run: |
+          python3 -m pip install --quiet --user --break-system-packages beautifulsoup4 lxml
+          mkdir -p migrace/vystup
+          python3 migrace/zpracovat.py /tmp/web/www.bezecpodblanicka.cz migrace/vystup/import.json
+
+      - name: Zkušební import do čistého WordPressu (jeden ročník i s fotkami)
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          ROK: '2019'
+        run: |
+          set -e
+          curl -sSLo /tmp/wp https://raw.githubusercontent.com/wp-cli/builds/gh-pages/phar/wp-cli.phar
+          chmod +x /tmp/wp
+          WP="/tmp/wp --path=/tmp/wordpress --allow-root"
+          $WP core download --locale=cs_CZ --quiet
+          curl -sSLo /tmp/sqlite.zip https://downloads.wordpress.org/plugin/sqlite-database-integration.zip
+          unzip -q /tmp/sqlite.zip -d /tmp/wordpress/wp-content/plugins/
+          sed 's#{SQLITE_IMPLEMENTATION_FOLDER_PATH}#/tmp/wordpress/wp-content/plugins/sqlite-database-integration#; s#{SQLITE_PLUGIN}#sqlite-database-integration/load.php#' \
+            /tmp/wordpress/wp-content/plugins/sqlite-database-integration/db.copy > /tmp/wordpress/wp-content/db.php
+          $WP config create --dbname=wp --dbuser=wp --dbpass=wp --skip-check --quiet
+          $WP core install --url=http://localhost --title=Test --admin_user=admin --admin_password=admin --admin_email=test@example.com --skip-email --quiet
+          cp -r plugin/bp-serial /tmp/wordpress/wp-content/plugins/
+          cp -r theme/bezecpodblanicka /tmp/wordpress/wp-content/themes/
+          $WP plugin activate bp-serial --quiet
+          $WP theme activate bezecpodblanicka --quiet
+          $WP rewrite structure '/%postname%/' --quiet
+          {
+            echo "# Zkušební import ročníku $ROK ($(date -u +%Y-%m-%d))"
+            echo
+            echo '## Průběh'
+            echo '```'
+            $WP bp import migrace/vystup/import.json --jen=$ROK 2>&1
+            echo '--- druhé spuštění (nic se nemá zdvojit) ---'
+            $WP bp import migrace/vystup/import.json --jen=$ROK --bez-fotek 2>&1 | tail -3
+            echo '```'
+            echo
+            echo '## Výsledek v databázi'
+            echo '```'
+            $WP post list --post_type=bp_zavod --fields=ID,post_title,post_name --format=table
+            echo "Fotek v galeriích: $($WP post list --post_type=attachment --meta_key=_bp_gallery --format=count)"
+            echo "Všech příloh: $($WP post list --post_type=attachment --format=count)"
+            echo "Velikost nahraných souborů: $(du -sh /tmp/wordpress/wp-content/uploads | cut -f1)"
+            echo "Řádků pořadí $ROK: $($WP eval "echo bp_standings_count($ROK);")"
+            echo
+            echo 'Přesměrování (prvních 15):'
+            $WP option get bp_redirects | head -15
+            echo '```'
+          } > migrace/vystup/test-importu.md
+          cat migrace/vystup/test-importu.md
+
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add migrace
+          git diff --cached --quiet && exit 0
+          git commit -m 'Stažení starého webu (automaticky)'
+          git push
