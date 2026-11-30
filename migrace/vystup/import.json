@@ -3311,55 +3311,6 @@
    ],
    "fotky": [
     {
-     "url": "https://www.bezecpodblanicka.cz/sites/default/files/mb1.jpg",
-     "fotograf": ""
-    },
-    {
-     "url": "https://www.bezecpodblanicka.cz/sites/default/files/mb2.jpg",
-     "fotograf": ""
-    },
-    {
-     "url": "https://www.bezecpodblanicka.cz/sites/default/files/mb3.jpg",
-     "fotograf": ""
-    },
-    {
-     "url": "https://www.bezecpodblanicka.cz/sites/default/files/mb4.jpg",
-     "fotograf": ""
-    },
-    {
-     "url": "https://www.bezecpodblanicka.cz/sites/default/files/mb5.jpg",
-     "fotograf": ""
-    },
-    {
-     "url": "https://www.bezecpodblanicka.cz/sites/default/files/mb6.jpg",
-     "fotograf": ""
-    },
-    {
-     "url": "https://www.bezecpodblanicka.cz/sites/default/files/mb7.jpg",
-     "fotograf": ""
-    },
-    {
-     "url": "https://www.bezecpodblanicka.cz/sites/default/files/mb8.jpg",
-     "fotograf": ""
-    },
-    {
-     "url": "https://www.bezecpodblanicka.cz/sites/default/files/mb9.jpg",
-     "fotograf": ""
-    }
-   ],
-   "stare_adresy": [
-    "/node/269"
-   ],
-   "klic": "/vysledky-zavodu/2017#mikulassky-beh-2017-12-10"
-  },
-  {
-   "klic": "/node/270",
-   "nazev": "Vyhodnocení",
-   "datum": "2017-12-10",
-   "typ": "vyhodnoceni",
-   "bodovany": false,
-   "fotky": [
-    {
      "url": "https://www.bezecpodblanicka.cz/sites/default/files/v1_0.jpg",
      "fotograf": ""
     },
@@ -3397,6 +3348,55 @@
     },
     {
      "url": "https://www.bezecpodblanicka.cz/sites/default/files/v10_0.jpg",
+     "fotograf": ""
+    }
+   ],
+   "stare_adresy": [
+    "/node/270"
+   ],
+   "klic": "/vysledky-zavodu/2017#mikulassky-beh-2017-12-10"
+  },
+  {
+   "klic": "/node/269",
+   "nazev": "Mikulášský běh",
+   "datum": "2017-12-10",
+   "typ": "vyhodnoceni",
+   "bodovany": false,
+   "fotky": [
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/mb1.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/mb2.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/mb3.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/mb4.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/mb5.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/mb6.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/mb7.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/mb8.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/mb9.jpg",
      "fotograf": ""
     }
    ],
@@ -9454,6 +9454,56 @@
    "klic": "/vysledky-zavodu/2021#podzimni-beh-lyzaru-senohraby-2021-11-28"
   },
   {
+   "klic": "/node/438",
+   "nazev": "Vyhodnocení BP 2020",
+   "datum": "2021-12-04",
+   "typ": "vyhodnoceni",
+   "bodovany": false,
+   "fotky": [
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/200_0.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/201.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/202.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/203.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/204.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/205.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/206.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/207.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/208.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/209.jpg",
+     "fotograf": ""
+    }
+   ],
+   "stare_adresy": []
+  },
+  {
    "klic": "/node/439",
    "nazev": "Vyhodnocení BP 2021",
    "datum": "2021-12-04",
@@ -9520,56 +9570,6 @@
     },
     {
      "url": "https://www.bezecpodblanicka.cz/sites/default/files/s2.jpg",
-     "fotograf": ""
-    }
-   ],
-   "stare_adresy": []
-  },
-  {
-   "klic": "/node/438",
-   "nazev": "Vyhodnocení BP 2020",
-   "datum": "2021-12-04",
-   "typ": "vyhodnoceni",
-   "bodovany": false,
-   "fotky": [
-    {
-     "url": "https://www.bezecpodblanicka.cz/sites/default/files/200_0.jpg",
-     "fotograf": ""
-    },
-    {
-     "url": "https://www.bezecpodblanicka.cz/sites/default/files/201.jpg",
-     "fotograf": ""
-    },
-    {
-     "url": "https://www.bezecpodblanicka.cz/sites/default/files/202.jpg",
-     "fotograf": ""
-    },
-    {
-     "url": "https://www.bezecpodblanicka.cz/sites/default/files/203.jpg",
-     "fotograf": ""
-    },
-    {
-     "url": "https://www.bezecpodblanicka.cz/sites/default/files/204.jpg",
-     "fotograf": ""
-    },
-    {
-     "url": "https://www.bezecpodblanicka.cz/sites/default/files/205.jpg",
-     "fotograf": ""
-    },
-    {
-     "url": "https://www.bezecpodblanicka.cz/sites/default/files/206.jpg",
-     "fotograf": ""
-    },
-    {
-     "url": "https://www.bezecpodblanicka.cz/sites/default/files/207.jpg",
-     "fotograf": ""
-    },
-    {
-     "url": "https://www.bezecpodblanicka.cz/sites/default/files/208.jpg",
-     "fotograf": ""
-    },
-    {
-     "url": "https://www.bezecpodblanicka.cz/sites/default/files/209.jpg",
      "fotograf": ""
     }
    ],
@@ -17845,14 +17845,9 @@
     }
    ],
    "stare_adresy": [
-    "/node/584",
-    "/node/89"
+    "/node/584"
    ],
-   "klic": "/cercansky-chlum-2025",
-   "misto": "Čerčany",
-   "trate": "závodu",
-   "propozice_url": "https://www.bezecpodblanicka.cz/sites/default/files/chlum.doc",
-   "reg_online": "https://prihlasky.4timing.cz/kopce/nova_prihlaska.php?id_zavodu=101"
+   "klic": "/vysledky-zavodu/2025#cercansky-chlum-2025-03-22"
   },
   {
    "nazev": "Karlovský kopcovák",
@@ -18342,14 +18337,9 @@
     }
    ],
    "stare_adresy": [
-    "/node/224",
     "/node/594"
    ],
-   "klic": "/zrucsky-majovy-beh-2025",
-   "misto": "z",
-   "trate": "závodu",
-   "propozice_url": "https://www.zrucskymajovybeh.cz/propozice-a-ceny",
-   "reg_online": "https://irontime.cz/prihlaska3355"
+   "klic": "/vysledky-zavodu/2025#zrucsky-majovy-beh-2025-05-17"
   },
   {
    "nazev": "Teplýšovický běh",
@@ -18476,14 +18466,9 @@
     }
    ],
    "stare_adresy": [
-    "/node/371",
     "/node/595"
    ],
-   "klic": "/teplysovicky-beh-2025",
-   "misto": "A",
-   "trate": "závodu",
-   "propozice_url": "https://www.teplysovickybeh.cz/propozice-2026/",
-   "reg_online": "https://www.teplysovickybeh.cz/registrace-2026/"
+   "klic": "/vysledky-zavodu/2025#teplysovicky-beh-2025-05-25"
   },
   {
    "nazev": "Konopišťská desítka",
@@ -18666,13 +18651,9 @@
     }
    ],
    "stare_adresy": [
-    "/node/597",
-    "/node/95"
+    "/node/597"
    ],
-   "klic": "/konopistska-desitka-2025",
-   "misto": "Přírodní divadlo - park Konopiště",
-   "trate": "závodu",
-   "propozice_url": "https://www.bezecpodblanicka.cz/sites/default/files/k10.pdf"
+   "klic": "/vysledky-zavodu/2025#konopistska-desitka-2025-06-08"
   },
   {
    "nazev": "Neveklovské běhy",
@@ -18707,13 +18688,9 @@
     }
    ],
    "stare_adresy": [
-    "/node/602",
-    "/node/94"
+    "/node/602"
    ],
-   "klic": "/neveklovske-behy-2025",
-   "misto": "Neveklovský park",
-   "trate": "závodu",
-   "propozice_url": "https://www.bezecpodblanicka.cz/sites/default/files/behy_propozice2026.jpg"
+   "klic": "/vysledky-zavodu/2025#neveklovske-behy-2025-06-14"
   },
   {
    "nazev": "Velíšskej přespolňák",
@@ -18851,8 +18828,11 @@
    ],
    "klic": "/hvezdonice-ondrejov-2025",
    "misto": "Hvězdonice - osada Merida, cca 500 m. proti proudu od lávky pro pěší na pravém břehu řeky Sázavy",
-   "trate": "závodu",
-   "propozice_url": "https://www.bezecpodblanicka.cz/sites/default/files/propozice_hvezd_ondr_prac_2026.pdf",
+   "trate": "5,75 km",
+   "propozice_soubor": {
+    "url": "https://www.bezecpodblanicka.cz/sites/default/files/propozice_hvezd_ondr_prac_2026.pdf",
+    "popis": "Propozice Hvězdonice - Ondřejov"
+   },
    "reg_online": "https://prihlasky.4timing.cz/nova_prihlaska.php?id_zavodu=112"
   },
   {
@@ -18928,14 +18908,9 @@
     }
    ],
    "stare_adresy": [
-    "/node/404",
     "/node/604"
    ],
-   "klic": "/beh-na-kamenny-stul-2025",
-   "misto": "Zámecká 1 Rataje nad Sázavou 285 07. Startujeme přímo na nádvoří zámku.",
-   "trate": "závodu",
-   "propozice_url": "https://www.behnakamennystul.cz/propozice-2024/",
-   "reg_online": "https://irontime.cz/prihlaska3352"
+   "klic": "/vysledky-zavodu/2025#beh-na-kamenny-stul-2025-08-02"
   },
   {
    "nazev": "Vlašimský posvícenský běh",
@@ -19054,14 +19029,9 @@
     }
    ],
    "stare_adresy": [
-    "/node/406",
     "/node/605"
    ],
-   "klic": "/vlasimsky-posvicensky-beh-2025",
-   "misto": "Vlašim – sportovní areál ZŠ Vorlina",
-   "trate": "závodu",
-   "propozice_url": "https://www.bezecpodblanicka.cz/sites/default/files/posvicensky.docx",
-   "reg_online": "https://irontime.cz/prihlaska3473/"
+   "klic": "/vysledky-zavodu/2025#vlasimsky-posvicensky-beh-2025-09-06"
   },
   {
    "nazev": "Benešovská osmička",
@@ -19597,8 +19567,12 @@
    ],
    "klic": "/novorocni-konopiste-2026",
    "misto": "Přírodní divadlo - zámeckýpark Konopiště",
-   "trate": "závodu",
-   "propozice_url": "https://www.bezecpodblanicka.cz/sites/default/files/nb_2026_5.pdf",
+   "trate": "5,4 km",
+   "cas": "15:00",
+   "propozice_soubor": {
+    "url": "https://www.bezecpodblanicka.cz/sites/default/files/nb_2026_5.pdf",
+    "popis": "Propozice Novoroční Konopiště"
+   },
    "reg_online": "https://sport-reg.cz/nova-registrace?zavod=1194"
   },
   {
@@ -19617,7 +19591,7 @@
    ],
    "klic": "/vozicky-vytrvalostni-beh-2026",
    "misto": "Mladá Vožice, město a okolí, okr. Tábor, Jihočeský kraj (cca 20km z Tábora, Pacova, Vlašimi, Votic)",
-   "trate": "závodu",
+   "trate": "14 km, 7 km (Jako každý rok započítáváme 14 km mužům do 69 let a 7 km ženám a mužům 70 let a starším.)",
    "propozice_url": "http://vozicky-beh.cz/propozice-zavodu/",
    "reg_online": "https://maraton.cz/terminovka/entry/617"
   },
@@ -19775,8 +19749,12 @@
    ],
    "klic": "/konopistsky-pulmaraton-2026",
    "misto": "Přírodní divadlo Konopiště",
-   "trate": "závodu",
-   "propozice_url": "https://www.bezecpodblanicka.cz/sites/default/files/k21_prodoma_navrh_2.pdf",
+   "trate": "21,098 km",
+   "cas": "10:00",
+   "propozice_soubor": {
+    "url": "https://www.bezecpodblanicka.cz/sites/default/files/k21_prodoma_navrh_2.pdf",
+    "popis": "Propozice Konopišťský půlmaraton"
+   },
    "reg_online": "https://sport-reg.cz/nova-registrace?zavod=1195"
   },
   {
@@ -19900,9 +19878,17 @@
     }
    ],
    "stare_adresy": [
-    "/node/622"
+    "/node/622",
+    "/node/89"
    ],
-   "klic": "/vysledky-zavodu/2026#cercansky-chlum-2026-03-21"
+   "klic": "/cercansky-chlum-2025",
+   "misto": "Čerčany",
+   "trate": "4 km",
+   "propozice_soubor": {
+    "url": "https://www.bezecpodblanicka.cz/sites/default/files/chlum.doc",
+    "popis": "Propozice Čerčanský Chlum"
+   },
+   "reg_online": "https://prihlasky.4timing.cz/kopce/nova_prihlaska.php?id_zavodu=101"
   },
   {
    "nazev": "Štěpánovský trhák",
@@ -19937,9 +19923,17 @@
     }
    ],
    "stare_adresy": [
+    "/node/60",
     "/node/624"
    ],
-   "klic": "/vysledky-zavodu/2026#stepanovsky-trhak-2026-04-11"
+   "klic": "/stepanovsky-trhak-2025",
+   "misto": "U Dubu, Trhový Štěpánov - https://mapy.com/s/mapotebeso",
+   "trate": "7 km",
+   "cas": "15:00",
+   "propozice_soubor": {
+    "url": "https://www.bezecpodblanicka.cz/sites/default/files/stepanov.docx",
+    "popis": "Propozice Štěpánovský trhák -  11. dubna"
+   }
   },
   {
    "nazev": "Běh na Veselý vrch",
@@ -20102,9 +20096,17 @@
     }
    ],
    "stare_adresy": [
-    "/node/628"
+    "/node/628",
+    "/node/93"
    ],
-   "klic": "/vysledky-zavodu/2026#beh-na-vesely-vrch-2026-04-25"
+   "klic": "/beh-na-vesely-vrch-2025",
+   "misto": "Fotbalové hřiště TJ Prostřední Lhota",
+   "trate": "5,3 km",
+   "propozice_soubor": {
+    "url": "https://www.bezecpodblanicka.cz/sites/default/files/vesely_vrch_0.docx",
+    "popis": "Propozice Pozvánka na Běh na Veselý vrch (25. 4.) a nový závod Těchobuzská sedmička (30. 5.)"
+   },
+   "reg_online": "https://prihlasky.4timing.cz/nova_prihlaska.php?id_zavodu=125"
   },
   {
    "nazev": "Karlovský kopcovák",
@@ -20251,9 +20253,17 @@
     }
    ],
    "stare_adresy": [
+    "/node/376",
     "/node/631"
    ],
-   "klic": "/vysledky-zavodu/2026#karlovsky-kopcovak-2026-05-01"
+   "klic": "/karlovsky-kopcovak-2025",
+   "misto": "svah Karlova v Benešově",
+   "trate": "4,5 km",
+   "propozice_soubor": {
+    "url": "https://www.bezecpodblanicka.cz/sites/default/files/34.kk-propozice.doc",
+    "popis": "Propozice Pozvánka na Karlovský kopcovák (1. 5.) a nový závod Těchobuzská sedmička (30. 5.)"
+   },
+   "reg_online": "https://maraton.cz/terminovka/entry/634"
   },
   {
    "nazev": "Memoriál obětí fašismu",
@@ -20348,9 +20358,16 @@
     }
    ],
    "stare_adresy": [
-    "/node/632"
+    "/node/632",
+    "/node/92"
    ],
-   "klic": "/vysledky-zavodu/2026#memorial-obeti-fasismu-2026-05-08"
+   "klic": "/memorial-obeti-fasizmu-2025",
+   "misto": "Čechtice - koupaliště U Vojtěcha - přístup z Vlašimské ulice",
+   "trate": "6 km",
+   "propozice_soubor": {
+    "url": "https://www.bezecpodblanicka.cz/sites/default/files/memorial_2026.docx",
+    "popis": "Propozice Memoriál obětí fašizmu"
+   }
   },
   {
    "nazev": "Zručský májový běh",
@@ -20505,9 +20522,15 @@
     }
    ],
    "stare_adresy": [
+    "/node/224",
     "/node/636"
    ],
-   "klic": "/vysledky-zavodu/2026#zrucsky-majovy-beh-2026-05-16"
+   "klic": "/zrucsky-majovy-beh-2025",
+   "misto": "zámek ve Zruči nad Sázavou",
+   "trate": "10 km",
+   "cas": "10:00",
+   "propozice_url": "https://www.zrucskymajovybeh.cz/propozice-a-ceny",
+   "reg_online": "https://irontime.cz/prihlaska3355"
   },
   {
    "nazev": "Teplýšovický běh",
@@ -20618,9 +20641,14 @@
     }
    ],
    "stare_adresy": [
+    "/node/371",
     "/node/637"
    ],
-   "klic": "/vysledky-zavodu/2026#teplysovicky-beh-2026-05-24"
+   "klic": "/teplysovicky-beh-2025",
+   "misto": "Areál TJ Sokol Teplýšovice",
+   "trate": "15 km (do seriálu Běžce Podblanicka se započítává kategoriím Ž 55+ a M 70+ výsledek na trati 5 km, ostatním 15 km).",
+   "propozice_url": "https://www.teplysovickybeh.cz/propozice-2026/",
+   "reg_online": "https://www.teplysovickybeh.cz/registrace-2026/"
   },
   {
    "nazev": "Konopišťská desítka",
@@ -20633,8 +20661,16 @@
    ],
    "vysledky_soubory": [],
    "fotky": [],
-   "stare_adresy": [],
-   "klic": "/vysledky-zavodu/2026#konopistska-desitka-2026-06-07"
+   "stare_adresy": [
+    "/node/95"
+   ],
+   "klic": "/konopistska-desitka-2025",
+   "misto": "Přírodní divadlo - park Konopiště",
+   "trate": "10 km",
+   "propozice_soubor": {
+    "url": "https://www.bezecpodblanicka.cz/sites/default/files/k10.pdf",
+    "popis": "Propozice Konopišťská desítka"
+   }
   },
   {
    "nazev": "Neveklovské běhy",
@@ -20647,8 +20683,14 @@
     }
    ],
    "fotky": [],
-   "stare_adresy": [],
-   "klic": "/vysledky-zavodu/2026#neveklovske-behy-2026-06-13"
+   "stare_adresy": [
+    "/node/94"
+   ],
+   "klic": "/neveklovske-behy-2025",
+   "misto": "Neveklovský park",
+   "trate": "5 km",
+   "cas": "13:10",
+   "propozice_url": "https://www.bezecpodblanicka.cz/sites/default/files/behy_propozice2026.jpg"
   },
   {
    "nazev": "Velíšskej přespolňák",
@@ -20661,8 +20703,13 @@
    ],
    "vysledky_soubory": [],
    "fotky": [],
-   "stare_adresy": [],
-   "klic": "/vysledky-zavodu/2026#velissky-prespolnak-2026-06-20"
+   "stare_adresy": [
+    "/node/176"
+   ],
+   "klic": "/velisskej-prespolnak-2026",
+   "misto": "obec Veliš, okres Benešov",
+   "trate": "10 km",
+   "reg_online": "https://www.velisskej-prespolnak.cz/registrace/"
   },
   {
    "nazev": "Hvězdonice - Ondřejov",
@@ -20942,9 +20989,14 @@
     }
    ],
    "stare_adresy": [
+    "/node/404",
     "/node/644"
    ],
-   "klic": "/vysledky-zavodu/2026#beh-na-kamenny-stul-2026-08-01"
+   "klic": "/beh-na-kamenny-stul-2025",
+   "misto": "Zámecká 1 Rataje nad Sázavou 285 07. Startujeme přímo na nádvoří zámku.",
+   "trate": "8,7 km",
+   "propozice_url": "https://www.behnakamennystul.cz/propozice-2024/",
+   "reg_online": "https://irontime.cz/prihlaska3352"
   },
   {
    "nazev": "Kácovský běh",
@@ -21088,7 +21140,7 @@
    ],
    "klic": "/kacovsky-beh-2026",
    "misto": "Náměstí kněžny Toskánské v Kácově",
-   "trate": "závodu",
+   "trate": "21 km (do seriálu BP se započítává mužům do 69 let) a 10 km (započítává se ženám a mužům 70+).",
    "cas": "10:30",
    "propozice_url": "http://www.kacovskybeh.com/propozice/",
    "reg_online": "https://www.kacovskybeh.com/registrace/"
@@ -21104,8 +21156,17 @@
    ],
    "vysledky_soubory": [],
    "fotky": [],
-   "stare_adresy": [],
-   "klic": "/vysledky-zavodu/2026#vlasimsky-posvicensky-beh-2026-09-05"
+   "stare_adresy": [
+    "/node/406"
+   ],
+   "klic": "/vlasimsky-posvicensky-beh-2025",
+   "misto": "Vlašim – sportovní areál ZŠ Vorlina",
+   "trate": "9 km (lesní cesty, zvlněný terén)",
+   "propozice_soubor": {
+    "url": "https://www.bezecpodblanicka.cz/sites/default/files/posvicensky.docx",
+    "popis": "Propozice Vlašimský posvícenský běh"
+   },
+   "reg_online": "https://irontime.cz/prihlaska3473/"
   },
   {
    "nazev": "Benešovská osmička",
@@ -21249,8 +21310,11 @@
    ],
    "klic": "/benesovska-desitka-2026",
    "misto": "Masarykovo nám., Benešov u Prahy",
-   "trate": "závodu",
-   "propozice_url": "https://www.bezecpodblanicka.cz/sites/default/files/propozice_2026.pdf"
+   "trate": "8 km",
+   "propozice_soubor": {
+    "url": "https://www.bezecpodblanicka.cz/sites/default/files/propozice_2026.pdf",
+    "popis": "Propozice Benešovská osmička"
+   }
   },
   {
    "nazev": "Běh zámeckým parkem",
@@ -21354,8 +21418,11 @@
    ],
    "klic": "/beh-zameckym-parkem-2026",
    "misto": "Zámecký park Vlašim, u kamenného mostu",
-   "trate": "závodu",
-   "propozice_url": "https://www.bezecpodblanicka.cz/sites/default/files/beh_zameckym_parkem.pdf"
+   "trate": "8,4 km",
+   "propozice_soubor": {
+    "url": "https://www.bezecpodblanicka.cz/sites/default/files/beh_zameckym_parkem.pdf",
+    "popis": "Propozice Běh zámeckým parkem"
+   }
   },
   {
    "nazev": "Sokolský běh Louňovice",
@@ -21483,7 +21550,7 @@
    ],
    "klic": "/sokolsky-beh-lounovice-2026",
    "misto": "náměstí v Louňovicích pod Blaníkem před zámkem",
-   "trate": "závodu",
+   "trate": "5,6 km",
    "propozice_url": "https://www.behrepubliky.cz/propozice/lounovice-pod-blanikem"
   },
   {
@@ -21502,7 +21569,7 @@
    ],
    "klic": "/podzimni-beh-lyzaru-2026",
    "misto": "SENOHRABY – ,,Vávrův palouk“ 49.8905664N, 14.7214503E",
-   "trate": "závodu",
+   "trate": "8 a 4 km (mužům do 69 let se do seriálu BP započítává výsledek na hlavní trati 8 km, ženám a mužům 70+ umístění na trati 4 km)",
    "propozice_url": "https://sose.cz/images/propozice/Propozice_PBL_2026.pdf"
   }
  ],

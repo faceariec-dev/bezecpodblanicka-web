@@ -18,6 +18,7 @@
  *     "nazev": "Kácovský běh", "datum": "2019-08-31",
  *     "cas", "misto", "trate", "kategorie_trate", "propozice_url", "poradatel",
  *     "poradatel_web", "startovne", "poznamka", "foto_odkaz", "typ", "bodovany",
+ *     "propozice_soubor": { "url": "https://…/propozice.pdf" },
  *     "stare_adresy": ["/node/219"],
  *     "vysledky_odkazy": [ { "popis": "Výsledky 10 km", "url": "https://…" } ],
  *     "vysledky_soubory": [ { "popis": "…", "url": "https://…/vysledky.pdf" } ],
@@ -218,6 +219,16 @@ function bp_import_result_files( $race_id, $z, $base_dir ) {
 	$ids = array_values( array_filter( $ids ) );
 	if ( $ids ) {
 		update_post_meta( $race_id, '_bp_vysledky_soubory', $ids );
+	}
+	// Propozice uložené na starém webu: zkopírovat jako soubor.
+	if ( ! empty( $z['propozice_soubor'] ) && ! get_post_meta( $race_id, '_bp_propozice_soubor', true ) ) {
+		$f   = is_array( $z['propozice_soubor'] ) ? $z['propozice_soubor'] : array( 'url' => $z['propozice_soubor'] );
+		$att = bp_import_file( $f, $race_id, $sub, array(), $base_dir );
+		if ( is_wp_error( $att ) ) {
+			$errors[] = $att->get_error_message();
+		} else {
+			update_post_meta( $race_id, '_bp_propozice_soubor', $att );
+		}
 	}
 	return $errors;
 }
