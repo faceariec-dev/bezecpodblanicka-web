@@ -1,4 +1,4 @@
-name: Nasazeni do slozky novy
+name: Nasazeni do podslozky novy
 
 on:
   push:
@@ -18,6 +18,6 @@ jobs:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: /subdomeny/novy/
+          server-dir: /subdomeny/www/novy/
           security: loose
           parallel-limit: 1
