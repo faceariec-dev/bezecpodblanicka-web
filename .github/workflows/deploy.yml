@@ -19,5 +19,6 @@ jobs:
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
           server-dir: /subdomeny/www/novy/
+          protocol: ftp
           security: loose
-          parallel-limit: 1
+          timeout: 60000
