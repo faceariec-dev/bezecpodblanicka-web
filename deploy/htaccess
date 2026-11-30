@@ -1,0 +1,17 @@
+# WordPress v podsložce /bp (testovací web Běžec Podblanicka)
+Options -Indexes
+DirectoryIndex index.php index.html
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+RewriteBase /bp/
+RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
+RewriteRule ^index\.php$ - [L]
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule . /bp/index.php [L]
+</IfModule>
+
+<FilesMatch "^(wp-config\.php|.*\.(md|log|bak|sql))$">
+  Require all denied
+</FilesMatch>

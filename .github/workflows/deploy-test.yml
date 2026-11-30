@@ -1,0 +1,102 @@
+name: Nasadit testovací web na pension48.cz/bp
+
+# WordPress s tématem a pluginem do podsložky www.pension48.cz/bp/ (Forpsi).
+# Stejný server a stejný SSH klíč jako u webu penzionu a Bouráku.
+# Spouští se ručně: Actions → „Nasadit testovací web na pension48.cz/bp“ → Run workflow.
+#
+# Potřebné secrets (Settings → Secrets and variables → Actions):
+#   SSH_PRIVATE_KEY, SSH_KNOWN_HOSTS, SSH_HOST, SSH_PORT, SSH_USER, DEPLOY_PATH
+#     – stejné hodnoty jako v repozitáři pension
+#   BP_DB_NAME, BP_DB_USER, BP_DB_PASSWORD, BP_DB_HOST
+#     – MySQL databáze pro testovací web (Forpsi administrace → Databáze)
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-test
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Stáhnout WordPress (česky)
+        run: |
+          curl -sfL -o wp.zip https://cs.wordpress.org/latest-cs_CZ.zip
+          unzip -q wp.zip
+          rm -rf wordpress/wp-content/plugins/akismet wordpress/wp-content/plugins/hello.php
+          mkdir -p wordpress/wp-content/mu-plugins
+          cp -r plugin/bp-serial wordpress/wp-content/plugins/
+          cp -r theme/bezecpodblanicka wordpress/wp-content/themes/
+          cp deploy/bp-setup.php wordpress/wp-content/mu-plugins/
+          cp deploy/htaccess wordpress/.htaccess
+          rm -f wordpress/wp-config-sample.php wordpress/readme.html wordpress/license.txt
+
+      - name: Připravit wp-config.php
+        env:
+          DB_NAME: ${{ secrets.BP_DB_NAME }}
+          DB_USER: ${{ secrets.BP_DB_USER }}
+          DB_PASSWORD: ${{ secrets.BP_DB_PASSWORD }}
+          DB_HOST: ${{ secrets.BP_DB_HOST }}
+        run: |
+          if [ -z "$DB_NAME" ] || [ -z "$DB_USER" ] || [ -z "$DB_PASSWORD" ] || [ -z "$DB_HOST" ]; then
+            echo "::error::Chybí secrets BP_DB_NAME, BP_DB_USER, BP_DB_PASSWORD nebo BP_DB_HOST"; exit 1
+          fi
+          php -r '
+            $salt = function () { return bin2hex(random_bytes(32)); };
+            $e = function ($v) { return var_export($v, true); };
+            $keys = "";
+            foreach (["AUTH_KEY","SECURE_AUTH_KEY","LOGGED_IN_KEY","NONCE_KEY","AUTH_SALT","SECURE_AUTH_SALT","LOGGED_IN_SALT","NONCE_SALT"] as $k) { $keys .= "define(\x27$k\x27, \x27" . $salt() . "\x27);\n"; }
+            file_put_contents("wp-config.php", "<?php\n"
+              . "define(\x27DB_NAME\x27, " . $e(getenv("DB_NAME")) . ");\n"
+              . "define(\x27DB_USER\x27, " . $e(getenv("DB_USER")) . ");\n"
+              . "define(\x27DB_PASSWORD\x27, " . $e(getenv("DB_PASSWORD")) . ");\n"
+              . "define(\x27DB_HOST\x27, " . $e(getenv("DB_HOST")) . ");\n"
+              . "define(\x27DB_CHARSET\x27, \x27utf8mb4\x27);\ndefine(\x27DB_COLLATE\x27, \x27\x27);\n"
+              . $keys
+              . "\$table_prefix = \x27bp_\x27;\n"
+              . "define(\x27WP_HOME\x27, \x27https://www.pension48.cz/bp\x27);\ndefine(\x27WP_SITEURL\x27, \x27https://www.pension48.cz/bp\x27);\n"
+              . "define(\x27WP_DEBUG\x27, false);\ndefine(\x27DISALLOW_FILE_EDIT\x27, true);\ndefine(\x27WP_AUTO_UPDATE_CORE\x27, \x27minor\x27);\n"
+              . "if (!defined(\x27ABSPATH\x27)) define(\x27ABSPATH\x27, __DIR__ . \x27/\x27);\nrequire_once ABSPATH . \x27wp-settings.php\x27;\n");
+          '
+          php -l wp-config.php
+
+      - name: Připravit SSH
+        env:
+          SSH_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          KNOWN_HOSTS: ${{ secrets.SSH_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          printf '%s\n' "$KNOWN_HOSTS" > ~/.ssh/known_hosts
+
+      - name: Nahrát do /bp (rsync po SSH)
+        env:
+          HOST: ${{ secrets.SSH_HOST }}
+          PORT: ${{ secrets.SSH_PORT }}
+          USER: ${{ secrets.SSH_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+        run: |
+          PORT="${PORT:-22}"
+          SSHOPTS="-i $HOME/.ssh/deploy_key -p $PORT -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts -o BatchMode=yes"
+          if [ -z "$DEPLOY_PATH" ]; then echo "::error::Chybí DEPLOY_PATH"; exit 1; fi
+          ROOT="${DEPLOY_PATH%/}"
+          # Kdyby DEPLOY_PATH mířil na testovací podsložku penzionu (např. /test), jdeme o úroveň výš.
+          case "${ROOT##*/}" in test|test-*) ROOT="${ROOT%/*}";; esac
+          TARGET="$ROOT/bp"
+          echo "Cíl: <kořen webu>/bp"
+          ssh $SSHOPTS "$USER@$HOST" "mkdir -p '$TARGET'"
+          # wp-config.php jen poprvé, aby se nepřepisovaly klíče přihlášení.
+          if ! ssh $SSHOPTS "$USER@$HOST" "test -f '$TARGET/wp-config.php'"; then
+            echo "Nahrávám wp-config.php (první nasazení)"
+            rsync -tvz -e "ssh $SSHOPTS" wp-config.php "$USER@$HOST:$TARGET/wp-config.php"
+          fi
+          # Jádro WordPressu, téma a plugin. Nahrané fotky (wp-content/uploads) se nikdy nemažou.
+          rsync -rltvz --checksum --exclude='wp-content/uploads/' --exclude='wp-config.php' -e "ssh $SSHOPTS" wordpress/ "$USER@$HOST:$TARGET/"
+          rsync -rltvz --checksum --delete -e "ssh $SSHOPTS" wordpress/wp-content/plugins/bp-serial/ "$USER@$HOST:$TARGET/wp-content/plugins/bp-serial/"
+          rsync -rltvz --checksum --delete -e "ssh $SSHOPTS" wordpress/wp-content/themes/bezecpodblanicka/ "$USER@$HOST:$TARGET/wp-content/themes/bezecpodblanicka/"
+          echo "Hotovo: https://www.pension48.cz/bp/"
