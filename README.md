@@ -70,13 +70,10 @@ wp eval-file dev/ukazkovy-obsah.php /tmp/poradi.xlsx theme/bezecpodblanicka/asse
 
 ## Testovací web na www.pension48.cz/bp
 
-Workflow `.github/workflows/deploy-test.yml` nahraje WordPress (česky), plugin a téma do podsložky `/bp` na Forpsi, stejně jako Bourák. Pouští se ručně: **Actions → Nasadit testovací web na pension48.cz/bp → Run workflow**.
+Nasazuje se z repozitáře **pension** (workflow `deploy-bp.yml`, stejně jako Bourák), protože tam jsou uložené přístupy k Forpsi. Workflow stáhne tento repozitář (musí být veřejný), přidá WordPress v češtině a doplněk SQLite (databáze je soubor, MySQL není potřeba) a nahraje vše do `<kořen webu>/bp`.
 
-Jednorázová příprava:
-1. **Databáze:** ve Forpsi administraci webhostingu pension48.cz → Databáze → založit novou MySQL databázi (nebo použít volnou). Tabulky mají předponu `bp_`, takže se nic nepotká s jinými weby.
-2. **Secrets** v tomto repozitáři (Settings → Secrets and variables → Actions):
-   - `SSH_PRIVATE_KEY`, `SSH_KNOWN_HOSTS`, `SSH_HOST`, `SSH_PORT`, `SSH_USER`, `DEPLOY_PATH` – stejné hodnoty jako v repozitáři `pension` (soukromý klíč je soubor `pension48-deploy` z vašeho počítače),
-   - `BP_DB_NAME`, `BP_DB_USER`, `BP_DB_PASSWORD`, `BP_DB_HOST` – údaje databáze z kroku 1.
-3. Spustit workflow a otevřít **https://www.pension48.cz/bp/** → WordPress se zeptá na název webu a admin účet. Po instalaci se plugin, téma, čeština, časové pásmo a hezké adresy zapnou samy (`deploy/bp-setup.php`). Testovací web je skrytý před vyhledávači.
+1. V repozitáři pension: **Actions → Deploy Běžec Podblanicka (test) → Run workflow**.
+2. Otevřít **https://www.pension48.cz/bp/**, vyplnit název webu a admin účet.
+3. Plugin, téma, čeština, časové pásmo a hezké adresy se zapnou samy (`deploy/bp-setup.php`). Testovací web je skrytý před vyhledávači.
 
-Další spuštění workflow jen aktualizuje WordPress, téma a plugin; nahrané fotky a nastavení zůstávají.
+Další spuštění jen aktualizuje WordPress, téma a plugin; databáze a nahrané fotky zůstávají.
