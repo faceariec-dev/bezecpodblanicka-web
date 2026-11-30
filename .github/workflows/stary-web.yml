@@ -1,0 +1,63 @@
+name: Stažení starého webu (archiv)
+
+# Projde starý web bezecpodblanicka.cz (jen čtení) a výsledek uloží do větve,
+# ze které běží. Spouští se při změně souborů v migrace/ nebo ručně.
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['migrace/**', '.github/workflows/stary-web.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: stary-web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  stahnout:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Stažení stránek (HTML, bez obrázků)
+        run: |
+          mkdir -p /tmp/web
+          cd /tmp/web
+          wget --recursive --level=6 --no-parent --no-verbose \
+            --domains=www.bezecpodblanicka.cz,bezecpodblanicka.cz \
+            --reject-regex='(/user|/admin|/node/add|/comment/reply|/search|/filter/tips|\?destination=|/rss\.xml|/feed)' \
+            --reject='jpg,jpeg,JPG,JPEG,png,PNG,gif,webp,pdf,PDF,xls,xlsx,XLS,doc,docx,zip,mp4,css,js,ico,svg,woff,woff2,ttf' \
+            --wait=0.2 --tries=3 --timeout=30 -e robots=off \
+            --user-agent='Mozilla/5.0 (archiv bezecpodblanicka)' \
+            https://www.bezecpodblanicka.cz/ \
+            https://www.bezecpodblanicka.cz/fotogalerie \
+            $(for y in $(seq 2013 2026); do echo https://www.bezecpodblanicka.cz/vysledky-zavodu/$y; done) \
+            || true
+          find . -type f | wc -l
+          du -sh .
+
+      - name: Seznam a uložení do větve
+        if: hashFiles('migrace/zpracovat.py') == ''
+        run: |
+          mkdir -p migrace/stazeno
+          (cd /tmp/web && find . -type f | sort) > migrace/stazeno/seznam.txt
+          tar -C /tmp/web -czf migrace/stazeno/html.tar.gz .
+          ls -la migrace/stazeno
+
+      - name: Zpracování do import.json
+        if: hashFiles('migrace/zpracovat.py') != ''
+        run: |
+          mkdir -p migrace/vystup
+          python3 migrace/zpracovat.py /tmp/web/www.bezecpodblanicka.cz migrace/vystup/import.json
+
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add migrace
+          git diff --cached --quiet && exit 0
+          git commit -m 'Stažení starého webu (automaticky)'
+          git push
