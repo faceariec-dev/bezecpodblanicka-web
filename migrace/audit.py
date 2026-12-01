@@ -100,7 +100,7 @@ def main(base, import_json, outdir):
         s = BeautifulSoup(r.text, 'lxml')
         main = s.select_one('main') or s.body
         h1 = s.select_one('h1')
-        nazev = h1.get_text(' ', strip=True) if h1 else ''
+        nazev = re.sub(r'\s+(19|20)\d{2}$', '', h1.get_text(' ', strip=True)) if h1 else ''
         datum = ''
         m = re.search(r'/zavod/[^/]*-(\d{4})', u)
         odkazy = []
@@ -123,7 +123,7 @@ def main(base, import_json, outdir):
                 'vysledku': len([v for v in vysl if '/poradi/' not in v.get('href', '')]), 'rok': m.group(1) if m else ''}
 
     stranky = []
-    with cf.ThreadPoolExecutor(6) as ex:
+    with cf.ThreadPoolExecutor(2) as ex:
         for res in ex.map(zpracuj, sorted(zavody)):
             stranky.append(res)
 
@@ -140,10 +140,41 @@ def main(base, import_json, outdir):
     vysledky_kontrol = {}
 
     def zkus(u):
-        return u, check(u, urlparse(u).netloc == host)
-    with cf.ThreadPoolExecutor(10) as ex:
-        for u, res in ex.map(zkus, sorted(vsechny)):
+        for i in range(6):
+            res = check(u, urlparse(u).netloc == host)
+            if res.get('stav') != 429:
+                return u, res
+            time.sleep(10 * (i + 1))
+        return u, res
+    interni = [u for u in sorted(vsechny) if urlparse(u).netloc == host]
+    obr = re.compile(r'\.(jpe?g|png|webp|gif)(\?|$)', re.I)
+    # Obrázků jsou tisíce: zkouší se každý 10. (počty fotek na stránce se kontrolují zvlášť), ostatní všechno.
+    interni = [u for i, u in enumerate(interni) if not obr.search(u) or i % 10 == 0]
+    externi = [u for u in sorted(vsechny) if urlparse(u).netloc != host]
+    with cf.ThreadPoolExecutor(2) as ex:   # hosting testovacího webu omezuje počet dotazů
+        for u, res in ex.map(zkus, interni):
             vysledky_kontrol[u] = res
+    with cf.ThreadPoolExecutor(8) as ex:
+        for u, res in ex.map(zkus, externi):
+            vysledky_kontrol[u] = res
+
+    # Náhrada za nefunkční cizí odkazy: sport-base.cz → sport-base.eu, jinak archiv webu (Wayback Machine).
+    for u, res in vysledky_kontrol.items():
+        if res['ok'] or urlparse(u).netloc == host:
+            continue
+        if 'sport-base.cz' in u:
+            alt = u.replace('sport-base.cz', 'sport-base.eu')
+            a = check(alt, False)
+            if a['ok']:
+                res['nahrada'] = a.get('cil') or alt
+                continue
+        try:
+            w = session.get('https://archive.org/wayback/available', params={'url': u}, timeout=60).json()
+            snap = (w.get('archived_snapshots') or {}).get('closest') or {}
+            if snap.get('available') and str(snap.get('status', '200')).startswith('2'):
+                res['nahrada'] = snap['url']
+        except Exception:
+            pass
 
     # 4) Staré adresy (přesměrování) – vzorek z import.json.
     stare = []
@@ -157,10 +188,10 @@ def main(base, import_json, outdir):
     def zkus_stare(p):
         try:
             r = session.get(base + p, timeout=45, allow_redirects=True)
-            return p, {'ok': r.status_code < 400 and '/zavod/' in r.url or '/vysledky/' in r.url, 'stav': r.status_code, 'cil': r.url}
+            return p, {'ok': r.status_code < 400 and ('/zavod/' in r.url or '/vysledky/' in r.url), 'stav': r.status_code, 'cil': r.url}
         except requests.RequestException as e:
             return p, {'ok': False, 'stav': type(e).__name__}
-    with cf.ThreadPoolExecutor(6) as ex:
+    with cf.ThreadPoolExecutor(2) as ex:
         for p, res in ex.map(zkus_stare, sorted(set(stare))):
             presmer[p] = res
 
@@ -197,7 +228,7 @@ def main(base, import_json, outdir):
     L += ['', '## Nefunkční odkazy (kde jsou)', '']
     for u, r in sorted(spatne.items()):
         kde = ', '.join(sorted({urlparse(x).path.rstrip('/').split('/')[-1] for x in vsechny[u]})[:4])
-        L.append(f"- `{r['stav']}` {u} {('→ ' + r.get('detail', '')) if r.get('detail') else ''} — {kde}")
+        L.append(f"- `{r['stav']}` {u} {('→ ' + r.get('detail', '')) if r.get('detail') else ''} — {kde}" + (f" — náhrada: {r['nahrada']}" if r.get('nahrada') else ''))
     L += ['', '## Fotky a výsledky jinak než na starém webu', '']
     L += [f"- {n['datum']} {n['nazev']}: fotek {n['fotek']} (čekáno {n['cekano_fotek']}), výsledků {n['vysledku']} (čekáno {n['cekano_vysledku']})" for n in nesoulad] or ['- vše sedí']
     spatne_p = {p: r for p, r in presmer.items() if not r['ok']}
