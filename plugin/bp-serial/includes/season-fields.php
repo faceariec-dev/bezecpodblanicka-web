@@ -7,12 +7,13 @@ defined( 'ABSPATH' ) || exit;
 
 function bp_season_fields() {
 	return array(
-		'nejlepsich'       => array( 'Počítá se nejlepších výsledků', 'number', '11' ),
+		'nejlepsich'       => array( 'Počítá se nejlepších výsledků', 'number', '12', 'Těsná nadpoloviční většina závodů (23 závodů → 12).' ),
 		'minimum'          => array( 'Minimum závodů pro hodnocení', 'number', '4' ),
 		'ocenovana'        => array( 'Oceňovaná místa v kategorii', 'text', '1.–6.' ),
 		'rovnost'          => array( 'Při rovnosti bodů rozhoduje', 'text', 'vzájemné souboje' ),
-		'kategorie'        => array( 'Kategorie', 'textarea', '', 'Každá kategorie na řádek: „Zkratka | popis“, např. „M40 | muži 40–49 let“. Vypíše se na stránce Pravidla.' ),
-		'body'             => array( 'Body za umístění', 'textarea', '', 'Např. „1. místo | 20 bodů“ na každý řádek, nebo vzorec slovy.' ),
+		'kategorie'        => array( 'Kategorie', 'textarea', "Muži 16–39\nMuži 40–49\nMuži 50–59\nMuži 60–69\nMuži 70+\nŽeny 16–34\nŽeny 35–44\nŽeny 45–54\nŽeny 55+", 'Každá kategorie na řádek: „Název | popis“, např. „Muži 40–49 | ročník 1978–1987“ nebo „Ženy 55+ | ročník 1972 a starší“. Podle popisu web řadí běžce do kategorií (pohlaví a věk = rok závodu − rok narození). Vypíše se na stránce Pravidla.' ),
+		'body'             => array( 'Body za umístění', 'textarea', "1. místo | 11 bodů\n2. místo | 9 bodů\n3. místo | 8 bodů\n4. místo | 7 bodů\n5. místo | 6 bodů\n6. místo | 5 bodů\n7. místo | 4 body\n8. místo | 3 body\n9. místo | 2 body\nDalší | 1 bod", 'Na každý řádek „1. místo | 11 bodů“ a nakonec „Další | 1 bod“ (nebo čísla za sebou: „11, 9, 8, 7, 6, 5, 4, 3, 2 a dále 1 bod“). Podle toho web počítá pořadí. Vypíše se na stránce Pravidla.' ),
+		'poradi_zdroj'     => array( 'Průběžné pořadí', 'select', 'soubor', 'Počítat z výsledků = web sečte body z výsledků načtených v Závody → Výsledky do pořadí a přepočítá pořadí po každém závodě.', array( 'soubor' => 'nahrávat hotový soubor (XLSX/CSV)', 'vypocet' => 'počítat z výsledků závodů' ) ),
 		'terminovka_pdf'   => array( 'Termínovka PDF', 'file', '', 'Nepovinné, nabídne se ke stažení u termínovky.' ),
 		'poradi_soubor'    => array( 'Průběžné pořadí (XLSX nebo CSV)', 'file', '', 'Soubor, ze kterého web načte pořadí pro hledání. Stejný soubor si mohou běžci stáhnout. Starý formát .xls uložte v Excelu jako .xlsx.' ),
 		'poradi_stav'      => array( 'Stav pořadí', 'text', '', 'Např. „po 18. závodě“ nebo „konečné“. Zobrazí se nad hledáním.' ),
@@ -47,7 +48,16 @@ function bp_season_metabox( $post ) {
 		}
 		$wide = in_array( $type, array( 'textarea', 'file' ), true ) ? ' bp-wide' : '';
 		echo '<div class="bp-field' . esc_attr( $wide ) . '"><label for="bp-' . esc_attr( $k ) . '">' . esc_html( $label ) . '</label>';
-		if ( 'textarea' === $type ) {
+		if ( 'select' === $type ) {
+			if ( '' === $value ) {
+				$value = $def[2];
+			}
+			echo '<select id="bp-' . esc_attr( $k ) . '" name="bp[' . esc_attr( $k ) . ']">';
+			foreach ( $def[4] as $v => $l ) {
+				printf( '<option value="%s"%s>%s</option>', esc_attr( $v ), selected( (string) $value, (string) $v, false ), esc_html( $l ) );
+			}
+			echo '</select>';
+		} elseif ( 'textarea' === $type ) {
 			printf( '<textarea id="bp-%s" name="bp[%s]" rows="5">%s</textarea>', esc_attr( $k ), esc_attr( $k ), esc_textarea( $value ) );
 		} elseif ( 'file' === $type ) {
 			$url = $value ? wp_get_attachment_url( $value ) : '';
@@ -84,7 +94,11 @@ function bp_season_metabox( $post ) {
 		if ( is_array( $info ) && ! empty( $info['error'] ) ) {
 			echo '<br><span class="bp-err">' . esc_html( $info['error'] ) . '</span>';
 		}
-		echo '<br><label><input type="checkbox" name="bp_reimport" value="1"> Načíst soubor pořadí znovu</label> <span class="description">(automaticky se načte, když vyberete jiný soubor)</span></div>';
+		if ( bp_res_auto( $year ) ) {
+			echo '<br>Pořadí se počítá z výsledků závodů: <a href="' . esc_url( admin_url( 'edit.php?post_type=bp_zavod&page=bp-vysledky&rok=' . $year ) ) . '">Výsledky do pořadí</a></div>';
+		} else {
+			echo '<br><label><input type="checkbox" name="bp_reimport" value="1"> Načíst soubor pořadí znovu</label> <span class="description">(automaticky se načte, když vyberete jiný soubor)</span></div>';
+		}
 	}
 }
 
@@ -97,6 +111,7 @@ add_action( 'save_post_bp_rocnik', function ( $post_id ) {
 	}
 	$in       = isset( $_POST['bp'] ) && is_array( $_POST['bp'] ) ? wp_unslash( $_POST['bp'] ) : array(); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 	$old_file = (int) get_post_meta( $post_id, '_bp_poradi_soubor', true );
+	$old_src  = (string) get_post_meta( $post_id, '_bp_poradi_zdroj', true );
 	foreach ( bp_season_fields() as $k => $def ) {
 		$raw = $in[ $k ] ?? '';
 		switch ( $def[1] ) {
@@ -109,6 +124,9 @@ add_action( 'save_post_bp_rocnik', function ( $post_id ) {
 			case 'textarea':
 				$val = sanitize_textarea_field( $raw );
 				break;
+			case 'select':
+				$val = array_key_exists( $raw, $def[4] ) ? $raw : $def[2];
+				break;
 			default:
 				$val = sanitize_text_field( $raw );
 		}
@@ -120,7 +138,13 @@ add_action( 'save_post_bp_rocnik', function ( $post_id ) {
 	}
 	$new_file = (int) get_post_meta( $post_id, '_bp_poradi_soubor', true );
 	$year     = (int) get_post_field( 'post_name', $post_id );
-	if ( $year && ( $new_file !== $old_file || ! empty( $_POST['bp_reimport'] ) ) ) {
+	if ( $year && bp_res_auto( $year ) ) {
+		// Pořadí se počítá z výsledků: po změně nastavení (body, kategorie) přepočítat.
+		bp_res_publish_standings( $year );
+	} elseif ( $year && 'vypocet' === $old_src && ! $new_file ) {
+		bp_standings_clear( $year );
+		delete_post_meta( $post_id, '_bp_poradi_import' );
+	} elseif ( $year && ( $new_file !== $old_file || ! empty( $_POST['bp_reimport'] ) || ( $new_file && 'vypocet' === $old_src ) ) ) {
 		if ( $new_file ) {
 			bp_standings_import( $year, $new_file, $post_id );
 		} else {

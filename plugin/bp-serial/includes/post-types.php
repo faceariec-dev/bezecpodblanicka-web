@@ -137,7 +137,7 @@ function bp_ensure_season( $year ) {
 		'post_name'   => (string) $year,
 	) );
 	if ( $id && ! is_wp_error( $id ) && $prev ) {
-		foreach ( array( 'nejlepsich', 'minimum', 'ocenovana', 'kategorie' ) as $k ) {
+		foreach ( array( 'nejlepsich', 'minimum', 'ocenovana', 'rovnost', 'kategorie', 'body', 'poradi_zdroj' ) as $k ) {
 			$v = get_post_meta( $prev->ID, '_bp_' . $k, true );
 			if ( '' !== $v ) {
 				update_post_meta( $id, '_bp_' . $k, $v );

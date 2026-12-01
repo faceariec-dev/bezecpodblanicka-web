@@ -348,6 +348,18 @@ function bp_standings_search( $year, $query, $limit = 50 ) {
 /** Odkazy ke stažení pořadí ročníku. */
 function bp_standings_downloads( $year ) {
 	$out = array();
+	if ( function_exists( 'bp_res_auto' ) && bp_res_auto( $year ) ) {
+		$s    = bp_get_season( $year );
+		$info = $s ? get_post_meta( $s->ID, '_bp_poradi_import', true ) : array();
+		if ( is_array( $info ) && ! empty( $info['url'] ) ) {
+			$out[] = array( 'label' => 'Průběžné pořadí', 'url' => $info['url'], 'ext' => 'XLSX' );
+		}
+		$url = (int) bp_season_setting( $year, 'vyhlaseni_soubor', 0 ) ? wp_get_attachment_url( (int) bp_season_setting( $year, 'vyhlaseni_soubor', 0 ) ) : '';
+		if ( $url ) {
+			$out[] = array( 'label' => 'Pořadí k vyhlášení', 'url' => $url, 'ext' => bp_ext_label( $url, 'XLS' ) );
+		}
+		return $out;
+	}
 	foreach ( array( 'poradi_soubor' => 'Průběžné pořadí', 'vyhlaseni_soubor' => 'Pořadí k vyhlášení' ) as $k => $label ) {
 		$att = (int) bp_season_setting( $year, $k, 0 );
 		$url = $att ? wp_get_attachment_url( $att ) : '';

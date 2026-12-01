@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Běžec Podblanicka – seriál
  * Description: Závody, ročníky, termínovka, fotky (role Fotograf), průběžné pořadí s hledáním a kontaktní formulář pro web bezecpodblanicka.cz.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Requires at least: 6.4
  * Requires PHP: 8.0
  * Author: Běžec Podblanicka
@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'BP_VERSION', '1.0.0' );
+define( 'BP_VERSION', '1.1.0' );
 define( 'BP_FILE', __FILE__ );
 define( 'BP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BP_URL', plugin_dir_url( __FILE__ ) );
@@ -30,6 +30,9 @@ require_once BP_DIR . 'includes/settings.php';
 require_once BP_DIR . 'includes/redirects.php';
 require_once BP_DIR . 'includes/page-cache.php';
 require_once BP_DIR . 'includes/import.php';
+require_once BP_DIR . 'includes/results-parse.php';
+require_once BP_DIR . 'includes/results-core.php';
+require_once BP_DIR . 'includes/results-admin.php';
 
 register_activation_hook( __FILE__, 'bp_activate' );
 register_deactivation_hook( __FILE__, 'flush_rewrite_rules' );
@@ -42,6 +45,7 @@ function bp_activate() {
 	bp_register_rewrites();
 	bp_add_roles();
 	bp_standings_install();
+	bp_res_install();
 	bp_create_default_pages();
 	update_option( 'bp_version', BP_VERSION );
 	flush_rewrite_rules();
@@ -51,6 +55,7 @@ add_action( 'plugins_loaded', function () {
 	if ( get_option( 'bp_version' ) !== BP_VERSION ) {
 		bp_add_roles();
 		bp_standings_install();
+		bp_res_install();
 		update_option( 'bp_version', BP_VERSION );
 		update_option( 'bp_flush_rewrites', 1 );
 	}
