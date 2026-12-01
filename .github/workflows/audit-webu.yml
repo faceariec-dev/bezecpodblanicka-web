@@ -1,0 +1,32 @@
+name: Audit testovacího webu
+
+# Projde testovací web (www.pension48.cz/bp) v prohlížeči a výsledek uloží jako artefakt.
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: Adresa webu
+        default: https://www.pension48.cz/bp/
+  push:
+    branches:
+      - claude/project-thread-piysgo
+    paths:
+      - dev/audit/**
+      - .github/workflows/audit-webu.yml
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm i --no-save playwright@1.48.2 && npx playwright install --with-deps chromium
+      - run: node dev/audit/audit.js "${{ inputs.url || 'https://www.pension48.cz/bp/' }}" audit-vystup
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: audit
+          path: audit-vystup
