@@ -274,6 +274,8 @@ def main(root, out):
                 if rel(u) and 'bezecpodblanicka.cz' in u and re.search(r'\.(pdf|xlsx?|docx?)$', u, re.I):
                     z['vysledky_soubory'].append({'url': u, 'popis': f'Výsledky {nazev} {d[:4]}'})
                 else:
+                    # Irontime přesunul výsledky: vysledky.irontime.cz/result211/ → irontime.cz/vysledky211/
+                    u = re.sub(r'^https?://vysledky\.irontime\.cz/(?:results?|vysledky)(\d+)/?', r'https://irontime.cz/vysledky\1/', u)
                     z['vysledky_odkazy'].append({'url': u, 'popis': ''})
             for a in tr.select('.views-field-field-odkaz-na-fotky a'):
                 u = abs_url(a['href'])
