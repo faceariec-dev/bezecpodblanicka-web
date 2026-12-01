@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 const START = process.argv[2] || 'https://www.pension48.cz/bp/';
 const OUT = process.argv[3] || 'audit-vystup';
-const MAX = 250;
+const MAX = 400;
 const base = new URL(START);
 fs.mkdirSync(OUT + '/snimky', { recursive: true });
 
