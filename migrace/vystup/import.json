@@ -168,7 +168,7 @@
    "datum": "2016-01-16",
    "vysledky_odkazy": [
     {
-     "url": "http://vysledky.irontime.cz/vysledky118/",
+     "url": "https://irontime.cz/vysledky118/",
      "popis": ""
     }
    ],
@@ -714,7 +714,7 @@
    "datum": "2016-06-11",
    "vysledky_odkazy": [
     {
-     "url": "http://vysledky.irontime.cz/result134/",
+     "url": "https://irontime.cz/vysledky134/",
      "popis": ""
     }
    ],
@@ -1482,7 +1482,7 @@
    "datum": "2016-11-27",
    "vysledky_odkazy": [
     {
-     "url": "http://vysledky.irontime.cz/result215/",
+     "url": "https://irontime.cz/vysledky215/",
      "popis": ""
     }
    ],
@@ -1600,7 +1600,7 @@
    "datum": "2017-01-14",
    "vysledky_odkazy": [
     {
-     "url": "http://vysledky.irontime.cz/result211/",
+     "url": "https://irontime.cz/vysledky211/",
      "popis": ""
     }
    ],
@@ -2457,7 +2457,7 @@
    "datum": "2017-06-10",
    "vysledky_odkazy": [
     {
-     "url": "http://vysledky.irontime.cz/vysledky237/?zavod=237&trat=1163",
+     "url": "https://irontime.cz/vysledky237/?zavod=237&trat=1163",
      "popis": ""
     }
    ],
@@ -2888,7 +2888,7 @@
    "datum": "2017-06-24",
    "vysledky_odkazy": [
     {
-     "url": "http://vysledky.irontime.cz/results1157/?zavod=1157&trat=1429",
+     "url": "https://irontime.cz/vysledky1157/?zavod=1157&trat=1429",
      "popis": ""
     }
    ],
@@ -3247,7 +3247,7 @@
    "datum": "2017-11-26",
    "vysledky_odkazy": [
     {
-     "url": "http://vysledky.irontime.cz/result1189/",
+     "url": "https://irontime.cz/vysledky1189/",
      "popis": ""
     }
    ],
@@ -3468,7 +3468,7 @@
    "datum": "2018-01-13",
    "vysledky_odkazy": [
     {
-     "url": "http://vysledky.irontime.cz/result1197/?zavod=1197&trat=1625",
+     "url": "https://irontime.cz/vysledky1197/?zavod=1197&trat=1625",
      "popis": ""
     }
    ],
@@ -3947,7 +3947,7 @@
    "datum": "2018-05-12",
    "vysledky_odkazy": [
     {
-     "url": "http://vysledky.irontime.cz/vysledky1242/",
+     "url": "https://irontime.cz/vysledky1242/",
      "popis": ""
     }
    ],
@@ -4262,7 +4262,7 @@
    "datum": "2018-06-23",
    "vysledky_odkazy": [
     {
-     "url": "http://vysledky.irontime.cz/vysledky1267/?zavod=1267&trat=1951",
+     "url": "https://irontime.cz/vysledky1267/?zavod=1267&trat=1951",
      "popis": ""
     }
    ],
@@ -21563,9 +21563,95 @@
     }
    ],
    "vysledky_soubory": [],
-   "fotky": [],
+   "fotky": [
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/0_18.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/1_129.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/2_130.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/4_130.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/10_119.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/11_119.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/12_115.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/13_113.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/14_110.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/15_108.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/16_104.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/17_102.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/19_97.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/20_89.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/21_85.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/22_82.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/24_71.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/25_71.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/26_64.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/27_61.jpg",
+     "fotograf": ""
+    },
+    {
+     "url": "https://www.bezecpodblanicka.cz/sites/default/files/28_57.jpg",
+     "fotograf": ""
+    }
+   ],
    "stare_adresy": [
-    "/node/409"
+    "/node/409",
+    "/node/657"
    ],
    "klic": "/podzimni-beh-lyzaru-2026",
    "misto": "SENOHRABY – ,,Vávrův palouk“ 49.8905664N, 14.7214503E",
