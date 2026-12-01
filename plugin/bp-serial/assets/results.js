@@ -155,11 +155,11 @@
 		var all = courses(), names = Object.keys(all), box = $('#bp-res-courses');
 		var per = {};
 		records.forEach(function (r) { if (r.kat && !r.vyrazen) { var k = r.kat + '\u0000' + r.trat; per[k] = (per[k] || 0) + 1; } });
-		var h = '<p><strong>Která kategorie se počítá na které trati</strong> <span class="description">(číslo = kolik běžců kategorie tu trať běželo; kdo běžel trať, která se pro jeho kategorii nepočítá, body nedostane)</span></p>';
+		var h = '<p><strong>Která kategorie se počítá na které trati</strong> <span class="description">(každá kategorie se počítá na jedné trati; číslo = kolik běžců kategorie tu trať běželo; kdo běžel jinou trať, body nedostane)</span></p>';
 		h += '<div class="bp-res-scroll"><table class="widefat bp-res-cmap"><thead><tr><th>Trať</th>';
 		C.kat.forEach(function (k) { h += '<th>' + esc(k.kod) + '</th>'; });
 		h += '</tr></thead><tbody>';
-		names.concat([NONE]).forEach(function (n) {
+		names.forEach(function (n) {
 			h += '<tr><th>' + (n === NONE ? '<em>nepočítá se</em>' : esc(n || '(bez názvu)') + ' <span class="description">(' + all[n] + ')</span>') + '</th>';
 			C.kat.forEach(function (k, ki) {
 				var c = n === NONE ? '' : (per[k.kod + '\u0000' + n] || '');
