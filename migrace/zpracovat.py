@@ -190,27 +190,45 @@ def main(root, out):
         if not body or not title:
             continue
         node, canon = page_ids(s)
-        lines = [l.strip() for l in body.get_text('\n').split('\n') if l.strip()]
+        for br in body.find_all('br'):
+            br.replace_with('\n')
+        for el in body.find_all(['p', 'div', 'li', 'h2', 'h3', 'h4', 'strong', 'b']):
+            el.append('\n')
+        lines = [re.sub(r'\s+', ' ', l).strip() for l in body.get_text('').split('\n')]
+        lines = [l for l in lines if l]
         info = {'stara_adresa': '/' + fn, 'node': node, 'text': '\n'.join(lines)}
 
         def after(label):
             for i, l in enumerate(lines):
-                if l.lower().startswith(label):
-                    rest = l[len(label):].strip(' :')
-                    return rest or (lines[i + 1] if i + 1 < len(lines) else '')
+                mm = re.match(r'^' + label + r'[^:]*:\s*(.*)$', l, re.I)
+                if mm:
+                    rest = mm.group(1).strip()
+                    return rest if len(rest) > 2 else (lines[i + 1] if i + 1 < len(lines) else '')
             return ''
         info['misto'] = after('místo')
         info['trate'] = after('délka')
-        mt = re.search(r'v\s+(\d{1,2})[:.](\d{2})', after('termín'))
+        mt = re.search(r'(?:v|od)\s+(\d{1,2})[:.](\d{2})', after('termín'))
         info['cas'] = f'{int(mt.group(1))}:{mt.group(2)}' if mt else ''
         for a in body.find_all('a', href=True):
             u = abs_url(a['href'])
             t = (a.get_text() + ' ' + u).lower()
-            if 'propozic' in t and not info.get('propozice_url'):
-                info['propozice_url'] = u
+            if 'propozic' in t and not info.get('propozice_url') and not info.get('propozice_soubor'):
+                # Soubor na starém webu se zkopíruje (starý web jednou zmizí), cizí odkaz zůstane odkazem.
+                if 'bezecpodblanicka.cz' in u and re.search(r'\.(pdf|docx?|xlsx?)$', u, re.I):
+                    info['propozice_soubor'] = {'url': u, 'popis': 'Propozice ' + title['content']}
+                else:
+                    info['propozice_url'] = u
             elif re.search(r'registr|prihlas|přihlá', t) and not info.get('reg_online'):
                 info['reg_online'] = u
-        stranky[(norm(title['content']), int(m.group(2)))] = info
+        # Datum z textu „Termín: sobota 11. dubna 2026“ (rok v adrese stránky bývá starý).
+        mesice = ['ledna', 'unora', 'brezna', 'dubna', 'kvetna', 'cervna', 'cervence', 'srpna', 'zari', 'rijna', 'listopadu', 'prosince']
+        md = re.search(r'(\d{1,2})\.\s*([a-z]+)\s+(\d{4})', norm(after('termín')).replace(' ', ' ') and unicodedata.normalize('NFKD', after('termín')).encode('ascii', 'ignore').decode().lower())
+        if md and md.group(2) in mesice:
+            info['datum'] = f'{md.group(3)}-{mesice.index(md.group(2)) + 1:02d}-{int(md.group(1)):02d}'
+        if info.get('datum'):
+            stranky[('@', info['datum'])] = info  # stránka popisuje závod tohoto data
+        else:
+            stranky[(norm(title['content']), int(m.group(2)))] = info
 
     # --- Výsledky po ročnících.
     zavody, rocniky, pouzite = [], [], set()
@@ -256,6 +274,8 @@ def main(root, out):
                 if rel(u) and 'bezecpodblanicka.cz' in u and re.search(r'\.(pdf|xlsx?|docx?)$', u, re.I):
                     z['vysledky_soubory'].append({'url': u, 'popis': f'Výsledky {nazev} {d[:4]}'})
                 else:
+                    # Irontime přesunul výsledky: vysledky.irontime.cz/result211/ → irontime.cz/vysledky211/
+                    u = re.sub(r'^https?://vysledky\.irontime\.cz/(?:results?|vysledky)(\d+)/?', r'https://irontime.cz/vysledky\1/', u)
                     z['vysledky_odkazy'].append({'url': u, 'popis': ''})
             for a in tr.select('.views-field-field-odkaz-na-fotky a'):
                 u = abs_url(a['href'])
@@ -266,11 +286,11 @@ def main(root, out):
                     pouzite.add(id(g))
                 else:
                     z['foto_odkaz'] = u
-            info = stranky.get((norm(nazev), int(d[:4])))
+            info = stranky.get(('@', d)) or stranky.get((norm(nazev), int(d[:4])))
             if info:
                 z['klic'] = info['stara_adresa']
                 z['stare_adresy'] += [x for x in (info['node'],) if x]
-                for k in ('misto', 'trate', 'cas', 'propozice_url', 'reg_online'):
+                for k in ('misto', 'trate', 'cas', 'propozice_url', 'propozice_soubor', 'reg_online'):
                     if info.get(k):
                         z[k] = info[k]
             else:
