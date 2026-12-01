@@ -23,6 +23,7 @@
 		?>
 	</nav>
 </div></header>
+<?php echo function_exists( 'bp_sponsors_place' ) && bp_sponsors_place( 'hlavicka' ) ? bp_sponsors_html( array( 'variant' => 'pasek' ) ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- escapováno uvnitř ?>
 <main id="obsah">
 <?php if ( ! bpt_plugin_ok() ) : ?>
 <section class="wrap"><div class="panel"><h2>Chybí plugin</h2><p>Zapněte v administraci plugin „Běžec Podblanicka – seriál“.</p></div></section>

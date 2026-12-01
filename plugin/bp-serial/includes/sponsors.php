@@ -6,8 +6,9 @@
  * odkaz, úroveň (hlavní partner / partner) a pořadí. Kdo nemá být vidět
  * (např. skončil), stačí přepnout na koncept nebo dát do koše.
  *
- * Na webu se pruh log vykresluje v patičce každé stránky (téma volá
- * bp_sponsors_html()) a jde vložit i do libovolné stránky zkratkou [bp_sponzori].
+ * Na webu se loga ukazují v úzkém pásku pod hlavičkou, v pruhu nad patičkou,
+ * nebo v obou (Nastavení → Běžec Podblanicka; téma volá bp_sponsors_html()).
+ * Do libovolné stránky je jde vložit zkratkou [bp_sponzori].
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -145,57 +146,83 @@ function bp_get_sponsors() {
 	return $out;
 }
 
-/** Ukázková loga pro správce, dokud nejsou zadaní žádní sponzoři. */
+/**
+ * Ukázková loga smyšlených firem (assets/demo-sponzori), dokud nejsou zadaní
+ * skuteční sponzoři. Bez odkazů, aby nikoho nikam neposílala.
+ */
 function bp_sponsor_placeholders() {
+	$names = array(
+		'alfa-stavby'        => 'Alfa Stavby',
+		'pivovar-beta'       => 'Pivovar Beta',
+		'gama-sport'         => 'Gama Sport',
+		'obec-delta'         => 'Obec Delta',
+		'autoservis-epsilon' => 'Autoservis Epsilon',
+		'pekarna-zeta'       => 'Pekárna Zéta',
+	);
 	$out = array();
-	foreach ( array( 'Hlavní partner', 'Hlavní partner', 'Partner', 'Partner', 'Partner', 'Partner', 'Partner', 'Partner' ) as $i => $label ) {
-		$out[] = array( 'name' => $label . ' ' . ( $i + 1 ), 'url' => '', 'logo' => 0, 'main' => $i < 2, 'demo' => true );
+	$i   = 0;
+	foreach ( $names as $slug => $name ) {
+		$out[] = array( 'name' => $name, 'url' => '', 'logo' => 0, 'src' => BP_URL . 'assets/demo-sponzori/' . $slug . '.png', 'main' => $i++ < 2, 'demo' => true );
 	}
 	return $out;
 }
 
+/** Kde se loga ukazují: hlavicka, paticka, nebo obe. */
+function bp_sponsors_place( $where ) {
+	$v = bp_setting( 'bp_sponzori_misto' );
+	return 'obe' === $v || $where === $v;
+}
+
 /**
- * Pruh log sponzorů.
+ * Loga sponzorů.
  *
- * Bez sponzorů se veřejnosti nezobrazí nic. Přihlášený správce místo toho
- * uvidí zástupná loga s odkazem do administrace (cache stránek se na
- * přihlášené nevztahuje, takže se ukázka návštěvníkům nedostane).
+ * Bez zadaných sponzorů se ukážou ukázková loga (jde vypnout v nastavení),
+ * jinak nic. Přihlášený správce u ukázky vidí poznámku s odkazem do administrace.
  *
- * @param array $args title: nadpis (výchozí z nastavení), class: další třída.
+ * @param array $args variant: 'pruh' (nad patičkou, dlaždice) nebo 'pasek' (úzký pásek
+ *                    pod hlavičkou); title: nadpis (výchozí z nastavení); class: další třída.
  */
 function bp_sponsors_html( $args = array() ) {
-	$list  = bp_get_sponsors();
-	$demo  = false;
+	$list = bp_get_sponsors();
+	$demo = false;
 	if ( ! $list ) {
-		if ( ! current_user_can( 'edit_pages' ) ) {
+		if ( '1' !== (string) bp_setting( 'bp_sponzori_demo' ) && ! current_user_can( 'edit_pages' ) ) {
 			return '';
 		}
 		$list = bp_sponsor_placeholders();
 		$demo = true;
 	}
+	$strip = 'pasek' === ( $args['variant'] ?? 'pruh' );
 	$title = $args['title'] ?? bp_setting( 'bp_sponzori_nadpis' );
-	$class = trim( 'sponsors ' . ( $args['class'] ?? '' ) );
+	$class = trim( ( $strip ? 'sp-strip' : 'sponsors' ) . ' ' . ( $args['class'] ?? '' ) );
+	$note  = $demo && current_user_can( 'edit_pages' )
+		? '<p class="sp-demo">Ukázková loga, dokud nezadáte skutečné sponzory. <a href="' . esc_url( admin_url( 'post-new.php?post_type=bp_sponzor' ) ) . '">Přidat sponzora</a> · <a href="' . esc_url( admin_url( 'options-general.php?page=bp-nastaveni' ) ) . '">Nastavení</a></p>'
+		: '';
 
-	$html = '<section class="' . esc_attr( $class ) . '" aria-label="' . esc_attr( $title ?: 'Sponzoři' ) . '"><div class="wrap">';
-	if ( $title ) {
-		$html .= '<h2>' . esc_html( $title ) . '</h2>';
-	}
-	if ( $demo ) {
-		$html .= '<p class="sp-demo">Ukázka pro správce: zatím nejsou zadaní žádní sponzoři, návštěvníci tento pruh nevidí. <a href="' . esc_url( admin_url( 'post-new.php?post_type=bp_sponzor' ) ) . '">Přidat sponzora</a></p>';
-	}
-	$html .= '<ul>';
+	$items = '';
 	foreach ( $list as $s ) {
-		$inner = $s['logo']
-			? wp_get_attachment_image( $s['logo'], 'medium', false, array( 'alt' => $s['name'], 'loading' => 'lazy', 'decoding' => 'async' ) )
-			: '<span class="sp-name">' . esc_html( $s['name'] ) . '</span>';
-		$tag   = $s['url']
+		if ( $s['logo'] ) {
+			$inner = wp_get_attachment_image( $s['logo'], 'medium', false, array( 'alt' => $s['name'], 'loading' => $strip ? 'eager' : 'lazy', 'decoding' => 'async' ) );
+		} elseif ( ! empty( $s['src'] ) ) {
+			$inner = '<img src="' . esc_url( $s['src'] ) . '" alt="' . esc_attr( $s['name'] ) . '" decoding="async"' . ( $strip ? '' : ' loading="lazy"' ) . '>';
+		} else {
+			$inner = '<span class="sp-name">' . esc_html( $s['name'] ) . '</span>';
+		}
+		$tag    = $s['url']
 			? '<a href="' . esc_url( $s['url'] ) . '" target="_blank" rel="sponsored noopener" title="' . esc_attr( $s['name'] ) . '">' . $inner . '</a>'
 			: '<span title="' . esc_attr( $s['name'] ) . '">' . $inner . '</span>';
-		$cls   = array_filter( array( $s['main'] ? 'main' : '', ! empty( $s['demo'] ) ? 'demo' : '' ) );
-		$html .= '<li' . ( $cls ? ' class="' . esc_attr( implode( ' ', $cls ) ) . '"' : '' ) . '>' . $tag . '</li>';
+		$items .= '<li' . ( $s['main'] ? ' class="main"' : '' ) . '>' . $tag . '</li>';
 	}
-	$html .= '</ul></div></section>';
-	return $html;
+
+	$label = $title ?: 'Sponzoři';
+	if ( $strip ) {
+		return '<aside class="' . esc_attr( $class ) . '" aria-label="' . esc_attr( $label ) . '"><div class="wrap">'
+			. ( $title ? '<span class="sp-lbl">' . esc_html( $title ) . '</span>' : '' )
+			. '<ul>' . $items . '</ul></div>' . $note . '</aside>';
+	}
+	return '<section class="' . esc_attr( $class ) . '" aria-label="' . esc_attr( $label ) . '"><div class="wrap">'
+		. ( $title ? '<h2>' . esc_html( $title ) . '</h2>' : '' ) . $note
+		. '<ul>' . $items . '</ul></div></section>';
 }
 
 add_shortcode( 'bp_sponzori', function ( $atts ) {
