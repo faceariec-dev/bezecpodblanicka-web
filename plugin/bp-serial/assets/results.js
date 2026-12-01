@@ -153,7 +153,7 @@
 	function renderCourses() {
 		var all = courses(), names = Object.keys(all), box = $('#bp-res-courses');
 		if (names.length < 2) { box.innerHTML = ''; return; }
-		var h = '<p><strong>Tratě:</strong> ' + names.map(function (n) { return esc(n || '(bez názvu)') + ' (' + all[n] + ')'; }).join(', ') + '. Pro každou kategorii seriálu se boduje jen jedna trať; kdo z kategorie běžel jinou, body nedostane.</p><p class="bp-res-cmap">';
+		var h = '<p><strong>Tratě:</strong> ' + names.map(function (n) { return esc(n || '(bez názvu)') + ' (' + all[n] + ')'; }).join(', ') + '. Body dostanou všichni ze všech načtených tratí, každá kategorie se počítá zvlášť. Kdyby jedna kategorie běžela na obou tratích, napřed se seřadí běžci z její hlavní trati (níže), pak z ostatních.</p><p class="bp-res-cmap">Hlavní trať kategorie: ';
 		Object.keys(trate).sort().forEach(function (k) {
 			h += '<label><strong>' + esc(k) + '</strong> <select data-kat="' + esc(k) + '">';
 			names.forEach(function (n) { h += '<option value="' + esc(n) + '"' + (trate[k] === n ? ' selected' : '') + '>' + esc(n || '(bez názvu)') + '</option>'; });

@@ -544,7 +544,7 @@ function bp_res_load_race( $race_id ) {
 
 /**
  * Body za jednotlivé závody: v každé kategorii seriálu se běžci seřadí podle
- * pořadí na bodované trati a dostanou body podle tabulky.
+ * pořadí (ze všech načtených tratí) a dostanou body podle tabulky.
  *
  * @return array [ zavod_id => [ bezec_id => [ 'kat', 'misto', 'body' ] ] ]
  */
@@ -562,12 +562,19 @@ function bp_res_race_points( $year ) {
 		if ( ! $rows ) {
 			continue;
 		}
+		// Body dostanou všichni z načtených (zaškrtnutých) tratí. Kdyby jedna
+		// kategorie běžela na dvou tratích, napřed jdou běžci z její hlavní trati.
 		$courses = (array) get_post_meta( $race->ID, '_bp_res_trate', true );
-		$place   = array();
+		foreach ( $rows as $i => &$r ) {
+			$r['_hlavni'] = ( ! isset( $courses[ $r['kat'] ] ) || $courses[ $r['kat'] ] === $r['trat'] ) ? 0 : 1;
+			$r['_i']      = $i;
+		}
+		unset( $r );
+		usort( $rows, function ( $a, $b ) {
+			return array( $a['_hlavni'], (int) $a['poradi'], $a['_i'] ) <=> array( $b['_hlavni'], (int) $b['poradi'], $b['_i'] );
+		} );
+		$place = array();
 		foreach ( $rows as $r ) {
-			if ( isset( $courses[ $r['kat'] ] ) && $courses[ $r['kat'] ] !== $r['trat'] ) {
-				continue; // Běžel jinou trať, než se pro jeho kategorii boduje.
-			}
 			$bid = (int) $r['bezec_id'];
 			if ( isset( $out[ $race->ID ][ $bid ] ) ) {
 				continue; // Ve výsledcích dvakrát.
