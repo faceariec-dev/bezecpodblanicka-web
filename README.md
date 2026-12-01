@@ -46,7 +46,14 @@ Stránka **Kontakt** se vytvoří sama při aktivaci pluginu. Menu se vypíše s
 
 **Ročník** (menu Ročníky): zakládá se sám, když uložíte první závod nového roku. Obsahuje text pravidel (stránka Pravidla), nastavení (počítá se 11 nejlepších, minimum 4 závody, oceňovaná místa, kategorie, body), PDF termínovky a **soubor průběžného pořadí**.
 
-**Průběžné pořadí**: nahrajte XLSX nebo CSV (starý .xls stačí v Excelu uložit jako .xlsx). Web najde řádek se záhlavím (sloupec se jménem/příjmením), načte všechny listy (např. Muži, Ženy) a celé pořadí na webu **nevypisuje**: běžec napíše své jméno a uvidí jen své řádky (diakritika nevadí). Původní soubor si lze stáhnout. Po nahrání nového souboru se pořadí načte znovu automaticky. Do pole „Stav pořadí“ napište např. „po 18. závodě“.
+**Výsledky do pořadí** (Závody → Výsledky do pořadí): web sám sečte průběžné pořadí z výsledků závodů. U ročníku přepněte „Průběžné pořadí“ na *počítat z výsledků závodů* a vyplňte kategorie („Muži 40–49 | ročník 1978–1987“) a body („1. místo | 11 bodů“ … „Další | 1 bod“). U každého proběhlého závodu pak:
+
+1. **Načíst výsledky**: z odkazu u závodu (web vezme tabulku ze stránky časomíry: irontime, 4timing, amchrono…; PDF z odkazu přečte), ze souboru u závodu (PDF, XLSX, CSV, DOCX), z PDF v počítači, nebo vložením zkopírované tabulky (stránky skládané JavaScriptem, např. nový sport-base.eu, starý .xls/.doc). PDF se čte přímo v prohlížeči, na hostingu není potřeba nic instalovat.
+2. **Tabulky a sloupce**: každá trať je jedna tabulka; web navrhne, co je ve kterém sloupci (pořadí, jméno, ročník, kategorie, oddíl, čas), jde to přepnout.
+3. **Kontrola běžců**: kategorie seriálu se určí z ročníku narození a pohlaví (věk = rok závodu − ročník). Když časomíra ročník neuvádí, vezme se od stejného běžce z jiného závodu, jinak z kategorie pořadatele (ruční přiřazení si web pamatuje). Pohlaví z kategorie, ze jména nebo koncovky -ová. Ke kontrole se ukážou jen nejisté řádky (chybí ročník, jmenovci). Mladší 16 let a lidé mimo kategorie se nepočítají.
+4. **Uložit** → pořadí se přepočítá: body podle místa v kategorii seriálu na trati, která se pro ni počítá (u závodu se v tabulce „Která kategorie se počítá na které trati“ zaškrtne ke každé trati její kategorie; web to předvyplní podle toho, kdo kterou trať běžel, a další rok podle minulého ročníku; doprovodný běh stačí při načtení odškrtnout), počítá se N nejlepších, kdo nemá minimum závodů, je za hodnocenými, při rovnosti rozhodují vzájemné souboje. Výsledek se zapíše do hledání na webu a do XLSX ke stažení (list pro každou kategorii, body za jednotlivé závody, nezapočtené v závorce). „Stav pořadí“ se nastaví sám („po 12. závodě“).
+
+**Průběžné pořadí ze souboru** (starší ročníky, nebo dokud se nepočítá z výsledků): nahrajte XLSX nebo CSV (starý .xls stačí v Excelu uložit jako .xlsx). Web najde řádek se záhlavím (sloupec se jménem/příjmením), načte všechny listy (např. Muži, Ženy) a celé pořadí na webu **nevypisuje**: běžec napíše své jméno a uvidí jen své řádky (diakritika nevadí). Původní soubor si lze stáhnout. Po nahrání nového souboru se pořadí načte znovu automaticky. Do pole „Stav pořadí“ napište např. „po 18. závodě“.
 
 **Fotograf**: Uživatelé → Přidat nového → role **Fotograf**. Po přihlášení vidí jen stránku „Nahrát fotky“: vybere proběhlý závod, přetáhne fotky (desítky najednou), web je zmenší na max. 2000 px a podepíše jménem fotografa. Smazat může jen své fotky. Správce má stejnou stránku pod „Fotky závodů“ a může nahrávat ke kterémukoli závodu.
 
@@ -54,7 +61,7 @@ Stránka **Kontakt** se vytvoří sama při aktivaci pluginu. Menu se vypíše s
 
 ## Co zatím chybí
 
-- **Automatický výpočet pořadí** z importovaných výsledků (fáze 3 podle auditu). Teď se pořadí nahrává jako hotový XLSX.
+- Výsledky jen jako obrázek (JPG) web nepřečte, je potřeba je přepsat.
 - Vektorové logo (SVG) a skutečné fotky z galerie místo ukázkové fotky v hlavičce.
 - PDF termínovky se zatím nahrává ručně (pole u ročníku), negeneruje se.
 

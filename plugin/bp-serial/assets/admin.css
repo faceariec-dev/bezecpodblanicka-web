@@ -21,3 +21,24 @@
 .bp-by{display:block;font-size:11px;color:#646970;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bp-del{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.65);color:#fff;font-size:18px;line-height:1;cursor:pointer}
 @media(max-width:782px){.bp-fields{grid-template-columns:minmax(0,1fr)}}
+/* Výsledky do pořadí */
+.bp-res-box{background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:4px 16px 14px;margin:14px 0;max-width:1400px}
+.bp-res-rules th{width:120px}
+.bp-res-sources .button{margin:0 6px 6px 0}
+.bp-res-msg{font-weight:600;min-height:1.4em}
+.bp-res-table{border-top:1px solid #dcdcde;padding-top:6px;margin-top:10px}
+.bp-res-scroll{overflow:auto;max-height:70vh}
+.bp-res-table table td,.bp-res-table table th{white-space:nowrap;font-size:12px}
+.bp-res-grid input{width:100%;min-width:70px}
+.bp-res-grid input[data-f=rok]{min-width:56px;width:60px}
+.bp-res-grid td{vertical-align:middle;padding:4px 6px}
+.bp-res-grid tr.bp-check td{background:#fcf0f1}
+.bp-res-grid .bp-note{color:#b32d2e;font-size:12px;max-width:260px}
+.bp-res-cmap label{display:inline-block;margin:0 14px 6px 0}
+.bp-res-filter{margin:8px 0}
+.bp-dim{opacity:.55}
+.bp-ok{color:#1f7a3e;font-weight:600}
+.bp-warn{background:#fcf9e8;border-left:4px solid #dba617;padding:8px 12px}
+.bp-res-preview{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.bp-res-preview td,.bp-res-preview th{padding:4px 8px}
+.bp-res-cmap td{text-align:center}.bp-res-cmap th{white-space:nowrap}
