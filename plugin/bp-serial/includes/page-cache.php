@@ -144,7 +144,7 @@ add_action( 'updated_option', function ( $name ) {
 	}
 } );
 add_action( 'updated_post_meta', function ( $mid, $post_id ) {
-	if ( in_array( get_post_type( $post_id ), array( 'bp_zavod', 'bp_rocnik' ), true ) ) {
+	if ( in_array( get_post_type( $post_id ), array( 'bp_zavod', 'bp_rocnik', 'bp_sponzor' ), true ) ) {
 		bp_cache_flush();
 	}
 }, 10, 2 );

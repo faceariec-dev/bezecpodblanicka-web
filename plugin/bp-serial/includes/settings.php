@@ -11,6 +11,7 @@ function bp_settings_defaults() {
 		'bp_about'         => array( 'Jak seriál funguje (krátce)', 'textarea', 'Body se sbírají na všech bodovaných závodech. Do celkového pořadí se počítá 11 nejlepších výsledků, hodnocen je, kdo má aspoň 4 závody. Oceňuje se 1.–6. místo v každé kategorii.', 'Text na úvodní stránce. Podrobnosti jsou v Pravidlech.' ),
 		'bp_facebook'      => array( 'Facebook (odkaz)', 'url', '', '' ),
 		'bp_since'         => array( 'Seriál běží od roku', 'number', '2016', '' ),
+		'bp_sponzori_nadpis' => array( 'Nadpis pruhu sponzorů', 'text', 'Partneři seriálu', 'Nad logy v patičce. Loga se spravují v menu Sponzoři.' ),
 	);
 }
 
@@ -54,5 +55,5 @@ function bp_settings_page() {
 	echo '</table>';
 	submit_button();
 	echo '</form>';
-	echo '<h2>Užitečné odkazy</h2><ul><li>Kalendář pro telefon: <code>' . esc_html( bp_url( 'ical' ) ) . '</code></li><li><a href="' . esc_url( admin_url( 'edit.php?post_type=bp_zavod&page=bp-terminovka' ) ) . '">Termínovka najednou</a></li><li><a href="' . esc_url( admin_url( 'user-new.php' ) ) . '">Přidat fotografa</a> (role Fotograf)</li></ul></div>';
+	echo '<h2>Užitečné odkazy</h2><ul><li>Kalendář pro telefon: <code>' . esc_html( bp_url( 'ical' ) ) . '</code></li><li><a href="' . esc_url( admin_url( 'edit.php?post_type=bp_zavod&page=bp-terminovka' ) ) . '">Termínovka najednou</a></li><li><a href="' . esc_url( admin_url( 'user-new.php' ) ) . '">Přidat fotografa</a> (role Fotograf)</li><li><a href="' . esc_url( admin_url( 'edit.php?post_type=bp_sponzor' ) ) . '">Sponzoři</a> (loga v patičce, do stránky zkratkou <code>[bp_sponzori]</code>)</li></ul></div>';
 }

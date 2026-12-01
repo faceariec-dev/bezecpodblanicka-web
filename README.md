@@ -4,7 +4,7 @@ Nový web seriálu podle schváleného náhledu: vlastní téma a jeden vlastní
 
 | Složka | Co to je |
 |---|---|
-| `plugin/bp-serial` | Plugin „Běžec Podblanicka – seriál“: závody, ročníky, termínovka, fotky a role Fotograf, průběžné pořadí s hledáním, kontaktní formulář, iCal, přesměrování starých adres |
+| `plugin/bp-serial` | Plugin „Běžec Podblanicka – seriál“: závody, ročníky, termínovka, fotky a role Fotograf, průběžné pořadí s hledáním, sponzoři, kontaktní formulář, iCal, přesměrování starých adres |
 | `theme/bezecpodblanicka` | Téma podle náhledu (písma a obrázky jsou uložené v tématu, nic se nenačítá z Googlu) |
 | `dev/` | Ukázková data pro vyzkoušení (na ostrý web nepatří) |
 | `bin/build.sh` | Zabalí plugin a téma do ZIPů do `dist/` |
@@ -49,6 +49,8 @@ Stránka **Kontakt** se vytvoří sama při aktivaci pluginu. Menu se vypíše s
 **Průběžné pořadí**: nahrajte XLSX nebo CSV (starý .xls stačí v Excelu uložit jako .xlsx). Web najde řádek se záhlavím (sloupec se jménem/příjmením), načte všechny listy (např. Muži, Ženy) a celé pořadí na webu **nevypisuje**: běžec napíše své jméno a uvidí jen své řádky (diakritika nevadí). Původní soubor si lze stáhnout. Po nahrání nového souboru se pořadí načte znovu automaticky. Do pole „Stav pořadí“ napište např. „po 18. závodě“.
 
 **Fotograf**: Uživatelé → Přidat nového → role **Fotograf**. Po přihlášení vidí jen stránku „Nahrát fotky“: vybere proběhlý závod, přetáhne fotky (desítky najednou), web je zmenší na max. 2000 px a podepíše jménem fotografa. Smazat může jen své fotky. Správce má stejnou stránku pod „Fotky závodů“ a může nahrávat ke kterémukoli závodu.
+
+**Sponzoři** (menu Sponzoři → Přidat sponzora): název, logo, odkaz na web, zaškrtnutí „Hlavní partner“ (větší logo, jsou první) a pořadí (menší číslo dřív). Loga se ukazují v pruhu „Partneři seriálu“ nad patičkou na všech stránkách, do libovolné stránky je jde vložit zkratkou `[bp_sponzori]` (vlastní nadpis: `[bp_sponzori nadpis="Děkujeme"]`). Nadpis pruhu jde změnit v Nastavení → Běžec Podblanicka. Kdo skončí, stačí přepnout na koncept. Dokud není zadaný žádný sponzor, návštěvníci pruh nevidí a přihlášený správce v něm vidí zástupná loga s odkazem „Přidat sponzora“. Logo nejlépe PNG s průhledným pozadím, aspoň 400 px na šířku.
 
 **Přesměrování starých adres** (Nastavení → Běžec Podblanicka): řádky `/node/219 /zavod/novorocni-konopiste-2016/`, aby fungovaly staré odkazy z Facebooku a Googlu.
 
