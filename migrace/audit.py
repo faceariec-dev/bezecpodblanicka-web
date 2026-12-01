@@ -8,7 +8,7 @@ Kontroluje:
   - každý odkaz na stránce závodu (výsledky, propozice, registrace, mapy, fotky) a každý obrázek,
   - počty fotek a výsledků proti import.json (co mělo přijít ze starého webu),
   - staré adresy (přesměrování).
-Výstup: audit.md (přehled) a audit.json (vše).
+Výstup: audit.md (přehled) a audit.json (vše). Spouští se při změně tohoto souboru.
 """
 import concurrent.futures as cf
 import json
