@@ -14,6 +14,12 @@ add_action( 'template_redirect', function () {
 		return;
 	}
 	$path = '/' . trim( (string) wp_parse_url( sanitize_text_field( wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ) ), PHP_URL_PATH ), '/' );
+	// Web v podsložce (např. /bp nebo /novy): pravidla jsou bez ní, odebrat ji.
+	$base = '/' . trim( (string) wp_parse_url( home_url(), PHP_URL_PATH ), '/' );
+	if ( '/' !== $base && ( $path === $base || 0 === strpos( $path, $base . '/' ) ) ) {
+		$path = '/' . ltrim( substr( $path, strlen( $base ) ), '/' );
+	}
+	$path = preg_replace( '#^/index\.php(?=/|$)#', '', $path ) ?: '/';
 	foreach ( preg_split( '/\R/', $rules ) as $line ) {
 		$parts = preg_split( '/\s+/', trim( $line ) );
 		if ( count( $parts ) < 2 ) {
