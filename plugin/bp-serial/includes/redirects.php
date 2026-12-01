@@ -29,7 +29,7 @@ add_action( 'template_redirect', function () {
 		if ( $from === $path || rawurldecode( $from ) === rawurldecode( $path ) ) {
 			$to = $parts[1];
 			if ( 0 === strpos( $to, '/' ) ) {
-				$to = home_url( $to );
+				$to = home_url( preg_replace( '#^/index\.php(?=/)#', '', $to ) );
 			}
 			wp_redirect( esc_url_raw( $to ), 301 ); // phpcs:ignore WordPress.Security.SafeRedirect
 			exit;
