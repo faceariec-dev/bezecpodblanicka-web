@@ -14,6 +14,9 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/** Hodnota v mapě tratí: kategorie se v závodě nepočítá. */
+const BP_NEPOCITA = '-';
+
 function bp_res_table() {
 	global $wpdb;
 	return $wpdb->prefix . 'bp_vysledky';
@@ -371,20 +374,38 @@ function bp_res_prepare( $records, $year, $race_year = 0 ) {
 }
 
 /**
- * Která trať se boduje pro kterou kategorii. Výchozí: trať, na které běželo
- * nejvíc lidí dané kategorie. Ruční volba (uložená u závodu) má přednost.
+ * Na které trati se počítá která kategorie seriálu: [ kategorie => trať ],
+ * hodnota BP_NEPOCITA = kategorie se v tomto závodě nepočítá.
+ * Ruční volba (uložená u závodu) má přednost; jinak trať, na které běželo
+ * nejvíc lidí dané kategorie, a pro kategorie bez běžců nejpočetnější trať.
  */
-function bp_res_course_map( $records, $saved = array() ) {
+function bp_res_course_map( $records, $saved = array(), $year = 0 ) {
 	$count = array();
+	$all   = array();
 	foreach ( $records as $r ) {
+		$all[ $r['trat'] ] = ( $all[ $r['trat'] ] ?? 0 ) + 1;
 		if ( '' !== $r['kat'] && empty( $r['vyrazen'] ) ) {
 			$count[ $r['kat'] ][ $r['trat'] ] = ( $count[ $r['kat'] ][ $r['trat'] ] ?? 0 ) + 1;
 		}
 	}
-	$out = array();
-	foreach ( $count as $kat => $by ) {
-		arsort( $by );
-		$out[ $kat ] = isset( $saved[ $kat ] ) && isset( $by[ $saved[ $kat ] ] ) ? $saved[ $kat ] : (string) array_key_first( $by );
+	if ( ! $all ) {
+		return array();
+	}
+	arsort( $all );
+	$main = (string) array_key_first( $all );
+	$kats = $year ? array_keys( bp_series_categories( $year ) ) : array_keys( $count );
+	$out  = array();
+	foreach ( array_unique( array_merge( $kats, array_keys( $count ) ) ) as $kat ) {
+		$kat = (string) $kat;
+		if ( isset( $saved[ $kat ] ) && ( BP_NEPOCITA === $saved[ $kat ] || isset( $all[ $saved[ $kat ] ] ) ) ) {
+			$out[ $kat ] = $saved[ $kat ];
+		} elseif ( isset( $count[ $kat ] ) ) {
+			$by = $count[ $kat ];
+			arsort( $by );
+			$out[ $kat ] = (string) array_key_first( $by );
+		} else {
+			$out[ $kat ] = $main;
+		}
 	}
 	return $out;
 }
@@ -544,7 +565,7 @@ function bp_res_load_race( $race_id ) {
 
 /**
  * Body za jednotlivé závody: v každé kategorii seriálu se běžci seřadí podle
- * pořadí (ze všech načtených tratí) a dostanou body podle tabulky.
+ * pořadí na trati, která se pro ni počítá, a dostanou body podle tabulky.
  *
  * @return array [ zavod_id => [ bezec_id => [ 'kat', 'misto', 'body' ] ] ]
  */
@@ -562,19 +583,13 @@ function bp_res_race_points( $year ) {
 		if ( ! $rows ) {
 			continue;
 		}
-		// Body dostanou všichni z načtených (zaškrtnutých) tratí. Kdyby jedna
-		// kategorie běžela na dvou tratích, napřed jdou běžci z její hlavní trati.
+		// Každá kategorie se počítá jen na trati, která je pro ni u závodu zaškrtnutá.
 		$courses = (array) get_post_meta( $race->ID, '_bp_res_trate', true );
-		foreach ( $rows as $i => &$r ) {
-			$r['_hlavni'] = ( ! isset( $courses[ $r['kat'] ] ) || $courses[ $r['kat'] ] === $r['trat'] ) ? 0 : 1;
-			$r['_i']      = $i;
-		}
-		unset( $r );
-		usort( $rows, function ( $a, $b ) {
-			return array( $a['_hlavni'], (int) $a['poradi'], $a['_i'] ) <=> array( $b['_hlavni'], (int) $b['poradi'], $b['_i'] );
-		} );
-		$place = array();
+		$place   = array();
 		foreach ( $rows as $r ) {
+			if ( isset( $courses[ $r['kat'] ] ) && $courses[ $r['kat'] ] !== $r['trat'] ) {
+				continue; // Kategorie se na této trati nepočítá (nebo v závodě vůbec).
+			}
 			$bid = (int) $r['bezec_id'];
 			if ( isset( $out[ $race->ID ][ $bid ] ) ) {
 				continue; // Ve výsledcích dvakrát.

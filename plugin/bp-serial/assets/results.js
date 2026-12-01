@@ -150,20 +150,30 @@
 		records.forEach(function (r) { seen[r.trat] = (seen[r.trat] || 0) + 1; });
 		return seen;
 	}
+	var NONE = '-';
 	function renderCourses() {
 		var all = courses(), names = Object.keys(all), box = $('#bp-res-courses');
-		if (names.length < 2) { box.innerHTML = ''; return; }
-		var h = '<p><strong>Tratě:</strong> ' + names.map(function (n) { return esc(n || '(bez názvu)') + ' (' + all[n] + ')'; }).join(', ') + '. Body dostanou všichni ze všech načtených tratí, každá kategorie se počítá zvlášť. Kdyby jedna kategorie běžela na obou tratích, napřed se seřadí běžci z její hlavní trati (níže), pak z ostatních.</p><p class="bp-res-cmap">Hlavní trať kategorie: ';
-		Object.keys(trate).sort().forEach(function (k) {
-			h += '<label><strong>' + esc(k) + '</strong> <select data-kat="' + esc(k) + '">';
-			names.forEach(function (n) { h += '<option value="' + esc(n) + '"' + (trate[k] === n ? ' selected' : '') + '>' + esc(n || '(bez názvu)') + '</option>'; });
-			h += '</select></label> ';
+		var per = {};
+		records.forEach(function (r) { if (r.kat && !r.vyrazen) { var k = r.kat + '\u0000' + r.trat; per[k] = (per[k] || 0) + 1; } });
+		var h = '<p><strong>Která kategorie se počítá na které trati</strong> <span class="description">(číslo = kolik běžců kategorie tu trať běželo; kdo běžel trať, která se pro jeho kategorii nepočítá, body nedostane)</span></p>';
+		h += '<div class="bp-res-scroll"><table class="widefat bp-res-cmap"><thead><tr><th>Trať</th>';
+		C.kat.forEach(function (k) { h += '<th>' + esc(k.kod) + '</th>'; });
+		h += '</tr></thead><tbody>';
+		names.concat([NONE]).forEach(function (n) {
+			h += '<tr><th>' + (n === NONE ? '<em>nepočítá se</em>' : esc(n || '(bez názvu)') + ' <span class="description">(' + all[n] + ')</span>') + '</th>';
+			C.kat.forEach(function (k, ki) {
+				var c = n === NONE ? '' : (per[k.kod + '\u0000' + n] || '');
+				h += '<td><label><input type="radio" name="bp-cm-' + ki + '" data-kat="' + esc(k.kod) + '" value="' + esc(n) + '"' + (trate[k.kod] === n ? ' checked' : '') + '> ' + c + '</label></td>';
+			});
+			h += '</tr>';
 		});
-		box.innerHTML = h + '</p>';
+		box.innerHTML = h + '</tbody></table></div>';
 	}
 	$('#bp-res-courses').addEventListener('change', function (e) {
-		if (e.target.dataset.kat) { trate[e.target.dataset.kat] = e.target.value; }
+		if (e.target.dataset.kat) { trate[e.target.dataset.kat] = e.target.value; renderReview(); }
 	});
+
+	function offCourse(r) { return r.kat && trate[r.kat] != null && trate[r.kat] !== r.trat; }
 
 	function katSelect(i, val) {
 		var h = '<select data-f="kat" data-i="' + i + '"><option value="">—</option>';
@@ -192,7 +202,7 @@
 			'<td>' + katSelect(i, r.kat) + (r.kat_zdroj === 'poradatel' ? ' <span class="description" title="Podle kategorie pořadatele">(kat.)</span>' : '') + '</td>' +
 			'<td>' + runnerCell(i, r) + '</td>' +
 			'<td><input type="checkbox" data-f="vyrazen" data-i="' + i + '"' + (r.vyrazen ? ' checked' : '') + '></td>' +
-			'<td class="bp-note">' + esc(r.kontrola) + (r.mimo ? '<span class="description">' + esc(r.mimo) + '</span>' : '') + '</td></tr>';
+			'<td class="bp-note">' + esc(r.kontrola) + (r.mimo ? '<span class="description">' + esc(r.mimo) + '</span>' : '') + (offCourse(r) ? '<span class="description">kategorie se na této trati nepočítá</span>' : '') + '</td></tr>';
 	}
 	function renderReview() {
 		$('#bp-res-review').hidden = !records.length;
@@ -202,12 +212,12 @@
 			if (needsCheck(r)) { bad++; }
 			if (!only || needsCheck(r)) { h += rowHtml(r, i); }
 		});
-		$('#bp-res-review tbody').innerHTML = h || '<tr><td colspan="11">Vše je v pořádku, nic ke kontrole.</td></tr>';
+		$('#bp-res-review .bp-res-grid tbody').innerHTML = h || '<tr><td colspan="11">Vše je v pořádku, nic ke kontrole.</td></tr>';
 		$('#bp-res-count').textContent = 'Celkem ' + records.length + ' běžců, ke kontrole ' + bad + '.';
 	}
 	$('#bp-res-only').addEventListener('change', renderReview);
 
-	var tbody = $('#bp-res-review tbody');
+	var tbody = $('#bp-res-review .bp-res-grid tbody');
 	tbody.addEventListener('change', function (e) {
 		var t = e.target, i = +t.dataset.i, f = t.dataset.f, r = records[i];
 		if (!f || !r) { return; }

@@ -242,8 +242,22 @@ function bp_res_saved_for_review( $race ) {
 	$recs = bp_res_prepare( $rows, $year );
 	return array(
 		'records' => $recs,
-		'trate'   => bp_res_course_map( $recs, (array) get_post_meta( $race, '_bp_res_trate', true ) ),
+		'trate'   => bp_res_course_map( $recs, bp_res_saved_courses( $race ), $year ),
 	);
+}
+
+/**
+ * Uložené nastavení tratí závodu; když ještě není, vezme se z minulého
+ * ročníku stejného závodu (tratě se obvykle nemění).
+ */
+function bp_res_saved_courses( $race ) {
+	$m = get_post_meta( $race, '_bp_res_trate', true );
+	if ( is_array( $m ) && $m ) {
+		return $m;
+	}
+	$prev = bp_previous_edition( $race );
+	$m    = $prev ? get_post_meta( $prev->ID, '_bp_res_trate', true ) : array();
+	return is_array( $m ) ? $m : array();
 }
 
 /* ------------------------------------------------------------------ */
@@ -353,10 +367,11 @@ add_action( 'wp_ajax_bp_res_prepare', function () {
 	if ( ! $records ) {
 		wp_send_json_error( 'Ve vybraných tabulkách nejsou žádní běžci.' );
 	}
-	$recs = bp_res_prepare( $records, bp_race_year( $race ) );
+	$year = bp_race_year( $race );
+	$recs = bp_res_prepare( $records, $year );
 	wp_send_json_success( array(
 		'records' => $recs,
-		'trate'   => bp_res_course_map( $recs, (array) get_post_meta( $race, '_bp_res_trate', true ) ),
+		'trate'   => bp_res_course_map( $recs, bp_res_saved_courses( $race ), $year ),
 	) );
 } );
 
