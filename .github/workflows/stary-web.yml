@@ -5,7 +5,7 @@ name: Stažení starého webu (archiv)
 on:
   push:
     branches: ['claude/**']
-    paths: ['migrace/**', '.github/workflows/stary-web.yml']
+    paths: ['migrace/**', '!migrace/audit.py', '!migrace/vystup/**', '.github/workflows/stary-web.yml']
   workflow_dispatch:   # ruční spuštění navíc zkušebně naimportuje ročník 2019 do čistého WordPressu
 
 permissions:

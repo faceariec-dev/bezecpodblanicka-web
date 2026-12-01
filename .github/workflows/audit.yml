@@ -1,0 +1,32 @@
+name: Audit převodu (testovací web)
+
+# Projde testovací web jako návštěvník a vyzkouší všechny odkazy, soubory a fotky.
+# Výsledek uloží do migrace/vystup/audit.md ve větvi, ze které běží.
+on:
+  push:
+    branches: ['claude/**']
+    paths: ['migrace/audit.py', '.github/workflows/audit.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Audit
+        run: |
+          python3 -m pip install --quiet --user --break-system-packages requests beautifulsoup4 lxml
+          python3 migrace/audit.py https://www.pension48.cz/bp migrace/vystup/import.json migrace/vystup
+      - name: Commit
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add migrace/vystup/audit.md migrace/vystup/audit.json
+          git diff --cached --quiet && exit 0
+          git commit -m 'Audit převodu (automaticky)'
+          git pull --rebase -q || true
+          git push
