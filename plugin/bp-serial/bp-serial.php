@@ -1,7 +1,7 @@
 <?php
 /**
  * Plugin Name: Běžec Podblanicka – seriál
- * Description: Závody, ročníky, termínovka, fotky (role Fotograf), průběžné pořadí s hledáním a kontaktní formulář pro web bezecpodblanicka.cz.
+ * Description: Závody, ročníky, termínovka, fotky (role Fotograf), průběžné pořadí s hledáním, sponzoři a kontaktní formulář pro web bezecpodblanicka.cz.
  * Version: 1.0.0
  * Requires at least: 6.4
  * Requires PHP: 8.0
@@ -27,6 +27,7 @@ require_once BP_DIR . 'includes/standings.php';
 require_once BP_DIR . 'includes/ical.php';
 require_once BP_DIR . 'includes/contact.php';
 require_once BP_DIR . 'includes/settings.php';
+require_once BP_DIR . 'includes/sponsors.php';
 require_once BP_DIR . 'includes/redirects.php';
 require_once BP_DIR . 'includes/page-cache.php';
 require_once BP_DIR . 'includes/import.php';

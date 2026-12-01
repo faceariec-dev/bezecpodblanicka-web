@@ -62,6 +62,23 @@ if ( $photo && file_exists( $photo ) ) {
 	}
 }
 
+// Sponzoři: smyšlená zástupná loga z dev/sponzori (první dva jako hlavní partneři).
+require_once ABSPATH . 'wp-admin/includes/image.php';
+$sp_dir = __DIR__ . '/sponzori';
+$sp     = array( 'alfa-stavby' => 'Alfa Stavby', 'pivovar-beta' => 'Pivovar Beta', 'gama-sport' => 'Gama Sport', 'obec-delta' => 'Obec Delta', 'autoservis-epsilon' => 'Autoservis Epsilon', 'pekarna-zeta' => 'Pekárna Zéta' );
+$i      = 0;
+foreach ( $sp as $slug => $name ) {
+	if ( ! file_exists( "$sp_dir/$slug.png" ) || get_posts( array( 'post_type' => 'bp_sponzor', 'title' => $name, 'post_status' => 'any', 'fields' => 'ids' ) ) ) {
+		continue;
+	}
+	$pid = wp_insert_post( array( 'post_type' => 'bp_sponzor', 'post_status' => 'publish', 'post_title' => $name, 'menu_order' => $i * 10, 'meta_input' => array( '_bp_sp_url' => 'https://example.com/' . $slug, '_bp_sp_hlavni' => $i < 2 ? '1' : '0' ) ) );
+	$up  = wp_upload_bits( "$slug.png", null, file_get_contents( "$sp_dir/$slug.png" ) );
+	$a   = wp_insert_attachment( array( 'post_mime_type' => 'image/png', 'post_title' => $name, 'post_status' => 'inherit' ), $up['file'], $pid );
+	wp_update_attachment_metadata( $a, wp_generate_attachment_metadata( $a, $up['file'] ) );
+	set_post_thumbnail( $pid, $a );
+	$i++;
+}
+
 // Ročník 2026: pravidla a pořadí.
 $s = bp_get_season( 2026 );
 wp_update_post( array( 'ID' => $s->ID, 'post_content' => "<!-- wp:paragraph -->\n<p>Ukázkový text pravidel. Skutečný text doplní správce.</p>\n<!-- /wp:paragraph -->" ) );
