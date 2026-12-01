@@ -1,5 +1,5 @@
 </main>
-<?php echo function_exists( 'bp_sponsors_html' ) ? bp_sponsors_html() : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- escapováno uvnitř ?>
+<?php echo function_exists( 'bp_sponsors_place' ) && bp_sponsors_place( 'paticka' ) ? bp_sponsors_html() : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- escapováno uvnitř ?>
 <footer class="site"><div class="wrap">
 	<img class="logo" src="<?php echo esc_url( bpt_img( 'logo.png' ) ); ?>" alt="Běžec Podblanicka" width="84" height="84" loading="lazy">
 	<div>

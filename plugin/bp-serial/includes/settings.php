@@ -11,7 +11,9 @@ function bp_settings_defaults() {
 		'bp_about'         => array( 'Jak seriál funguje (krátce)', 'textarea', 'Body se sbírají na všech bodovaných závodech. Do celkového pořadí se počítá 11 nejlepších výsledků, hodnocen je, kdo má aspoň 4 závody. Oceňuje se 1.–6. místo v každé kategorii.', 'Text na úvodní stránce. Podrobnosti jsou v Pravidlech.' ),
 		'bp_facebook'      => array( 'Facebook (odkaz)', 'url', '', '' ),
 		'bp_since'         => array( 'Seriál běží od roku', 'number', '2016', '' ),
-		'bp_sponzori_nadpis' => array( 'Nadpis pruhu sponzorů', 'text', 'Partneři seriálu', 'Nad logy v patičce. Loga se spravují v menu Sponzoři.' ),
+		'bp_sponzori_misto' => array( 'Kde ukazovat loga sponzorů', 'select', 'hlavicka', 'Loga se spravují v menu Sponzoři.', array( 'hlavicka' => 'Úzký pásek pod hlavičkou', 'paticka' => 'Pruh nad patičkou', 'obe' => 'Obojí' ) ),
+		'bp_sponzori_nadpis' => array( 'Nadpis u log sponzorů', 'text', 'Partneři seriálu', '' ),
+		'bp_sponzori_demo'   => array( 'Ukázková loga', 'checkbox', '1', 'Dokud nezadáte žádného sponzora, ukazovat smyšlená ukázková loga. Po přidání prvního sponzora zmizí sama.' ),
 	);
 }
 
@@ -22,12 +24,32 @@ add_action( 'admin_menu', function () {
 add_action( 'admin_init', function () {
 	foreach ( bp_settings_defaults() as $k => $d ) {
 		register_setting( 'bp_settings', $k, array(
-			'sanitize_callback' => 'email' === $d[1] ? 'sanitize_email' : ( 'url' === $d[1] ? 'esc_url_raw' : ( 'textarea' === $d[1] ? 'sanitize_textarea_field' : 'sanitize_text_field' ) ),
+			'sanitize_callback' => bp_settings_sanitizer( $d ),
 			'default'           => $d[2],
 		) );
 	}
 	register_setting( 'bp_settings', 'bp_redirects', array( 'sanitize_callback' => 'sanitize_textarea_field', 'default' => '' ) );
 } );
+
+function bp_settings_sanitizer( $d ) {
+	switch ( $d[1] ) {
+		case 'email':
+			return 'sanitize_email';
+		case 'url':
+			return 'esc_url_raw';
+		case 'textarea':
+			return 'sanitize_textarea_field';
+		case 'checkbox':
+			return function ( $v ) {
+				return empty( $v ) ? '0' : '1';
+			};
+		case 'select':
+			return function ( $v ) use ( $d ) {
+				return isset( $d[4][ $v ] ) ? $v : $d[2];
+			};
+	}
+	return 'sanitize_text_field';
+}
 
 function bp_setting( $k ) {
 	$d = bp_settings_defaults();
@@ -43,6 +65,14 @@ function bp_settings_page() {
 		$v = get_option( $k, $d[2] );
 		if ( 'textarea' === $d[1] ) {
 			echo '<textarea class="large-text" rows="4" id="' . esc_attr( $k ) . '" name="' . esc_attr( $k ) . '">' . esc_textarea( $v ) . '</textarea>';
+		} elseif ( 'checkbox' === $d[1] ) {
+			echo '<label><input type="checkbox" id="' . esc_attr( $k ) . '" name="' . esc_attr( $k ) . '" value="1"' . checked( (string) $v, '1', false ) . '> Zapnuto</label>';
+		} elseif ( 'select' === $d[1] ) {
+			echo '<select id="' . esc_attr( $k ) . '" name="' . esc_attr( $k ) . '">';
+			foreach ( $d[4] as $ov => $ol ) {
+				echo '<option value="' . esc_attr( $ov ) . '"' . selected( (string) $v, (string) $ov, false ) . '>' . esc_html( $ol ) . '</option>';
+			}
+			echo '</select>';
 		} else {
 			echo '<input class="regular-text" type="' . esc_attr( $d[1] ) . '" id="' . esc_attr( $k ) . '" name="' . esc_attr( $k ) . '" value="' . esc_attr( $v ) . '">';
 		}
@@ -55,5 +85,5 @@ function bp_settings_page() {
 	echo '</table>';
 	submit_button();
 	echo '</form>';
-	echo '<h2>Užitečné odkazy</h2><ul><li>Kalendář pro telefon: <code>' . esc_html( bp_url( 'ical' ) ) . '</code></li><li><a href="' . esc_url( admin_url( 'edit.php?post_type=bp_zavod&page=bp-terminovka' ) ) . '">Termínovka najednou</a></li><li><a href="' . esc_url( admin_url( 'user-new.php' ) ) . '">Přidat fotografa</a> (role Fotograf)</li><li><a href="' . esc_url( admin_url( 'edit.php?post_type=bp_sponzor' ) ) . '">Sponzoři</a> (loga v patičce, do stránky zkratkou <code>[bp_sponzori]</code>)</li></ul></div>';
+	echo '<h2>Užitečné odkazy</h2><ul><li>Kalendář pro telefon: <code>' . esc_html( bp_url( 'ical' ) ) . '</code></li><li><a href="' . esc_url( admin_url( 'edit.php?post_type=bp_zavod&page=bp-terminovka' ) ) . '">Termínovka najednou</a></li><li><a href="' . esc_url( admin_url( 'user-new.php' ) ) . '">Přidat fotografa</a> (role Fotograf)</li><li><a href="' . esc_url( admin_url( 'edit.php?post_type=bp_sponzor' ) ) . '">Sponzoři</a> (loga pod hlavičkou nebo nad patičkou, do stránky zkratkou <code>[bp_sponzori]</code>)</li></ul></div>';
 }
