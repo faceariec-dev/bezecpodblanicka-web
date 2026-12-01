@@ -1,7 +1,7 @@
 /*
 Theme Name: Běžec Podblanicka
 Description: Téma webu seriálu Běžec Podblanicka. Potřebuje plugin „Běžec Podblanicka – seriál“.
-Version: 1.0.1
+Version: 1.0.4
 Requires at least: 6.4
 Requires PHP: 8.0
 Author: Běžec Podblanicka
@@ -191,6 +191,12 @@ label{display:grid;gap:4px;font-weight:700;font-size:14px}
 .sp-strip .sp-name{font-size:15px}
 .sp-strip .sp-demo{margin:0 auto 6px;padding:3px 10px;font-size:13px;max-width:max-content}
 @media(max-width:700px){.sp-strip .wrap{justify-content:flex-start;padding-block:6px}.sp-lbl{display:none}.sp-strip ul{gap:20px;mask-image:linear-gradient(90deg,#000 85%,transparent)}.sp-strip li>*{height:24px}.sp-strip li.main>*{height:30px}}
+/* pomalé posouvání log (zapne site.js, jen když návštěvník nemá omezené animace) */
+.sp-vp{flex:1 1 auto;min-width:0;overflow:hidden;mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.sp-strip ul.run{width:max-content;overflow:visible;mask-image:none;gap:0;animation:sp-run var(--sp-dur,40s) linear infinite}
+.sp-strip ul.run li{margin-right:var(--sp-gap,26px)}
+.sp-strip ul.run:hover,.sp-strip ul.run:focus-within{animation-play-state:paused}
+@keyframes sp-run{to{transform:translateX(-50%)}}
 @media print{.sp-strip{display:none}}
 
 /* sponzoři (pruh nad patičkou, zkratka [bp_sponzori]) */

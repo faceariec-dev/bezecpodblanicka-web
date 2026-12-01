@@ -15,6 +15,35 @@
 
 	var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+	// Pásek sponzorů: loga pomalu jedou dokola (najetím myší se zastaví).
+	function sponsorsRun() {
+		document.querySelectorAll('.sp-strip ul').forEach(function (ul) {
+			var items = [].slice.call(ul.children);
+			if (!items.length || ul.classList.contains('run')) { return; }
+			var gap = parseFloat(getComputedStyle(ul).columnGap) || 0;
+			var vp = document.createElement('div');
+			vp.className = 'sp-vp';
+			ul.parentNode.insertBefore(vp, ul);
+			vp.appendChild(ul);
+			var setW = items.reduce(function (w, li) { return w + li.getBoundingClientRect().width + gap; }, 0);
+			var reps = Math.max(1, Math.ceil(vp.clientWidth / setW));
+			for (var r = 1; r < reps * 2; r++) {
+				items.forEach(function (li) {
+					var c = li.cloneNode(true);
+					c.setAttribute('aria-hidden', 'true');
+					c.querySelectorAll('a').forEach(function (a) { a.tabIndex = -1; });
+					ul.appendChild(c);
+				});
+			}
+			ul.style.setProperty('--sp-gap', gap + 'px');
+			ul.style.setProperty('--sp-dur', Math.round(setW * reps / 30) + 's'); // asi 30 px za sekundu
+			ul.classList.add('run');
+		});
+	}
+	if (!reduce) {
+		if (document.readyState === 'complete') { sponsorsRun(); } else { window.addEventListener('load', sponsorsRun); }
+	}
+
 	// Fotky na pozadí úvodu.
 	var slides = [].slice.call(document.querySelectorAll('#slides div')), dots = document.getElementById('dots'), si = 0, timer;
 	if (slides.length > 1) {

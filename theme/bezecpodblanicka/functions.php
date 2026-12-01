@@ -6,7 +6,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'BPT_VERSION', '1.0.3' );
+define( 'BPT_VERSION', '1.0.4' );
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );

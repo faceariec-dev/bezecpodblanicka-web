@@ -62,6 +62,23 @@ function bp_cache_day() {
 	}
 }
 
+/**
+ * Otisk nasazení: čas změny souborů pluginu a tématu. Po každém nahrání
+ * nové verze se změní, takže se staré stránky z cache přestanou posílat.
+ */
+function bp_cache_build() {
+	static $b = null;
+	if ( null === $b ) {
+		$theme = WP_CONTENT_DIR . '/themes/' . get_option( 'stylesheet' ) . '/style.css';
+		$b     = (int) @filemtime( BP_FILE ) . '-' . (int) @filemtime( $theme ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+	}
+	return $b;
+}
+
+function bp_cache_marker() {
+	return '<!-- bp-cache ' . bp_cache_day() . ' ' . bp_cache_build() . ' -->';
+}
+
 /** 1) Co nejdřív: pošli uloženou stránku. */
 add_action( 'plugins_loaded', function () {
 	if ( ! bp_cache_request_ok() ) {
@@ -74,7 +91,7 @@ add_action( 'plugins_loaded', function () {
 	$age = time() - (int) filemtime( $file );
 	$fh  = fopen( $file, 'rb' ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 	$day = $fh ? trim( (string) fgets( $fh ) ) : '';
-	if ( ! $fh || $age > BP_CACHE_TTL || $day !== '<!-- bp-cache ' . bp_cache_day() . ' -->' ) {
+	if ( ! $fh || $age > BP_CACHE_TTL || $day !== bp_cache_marker() ) {
 		if ( $fh ) {
 			fclose( $fh ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 		}
@@ -111,7 +128,7 @@ add_action( 'template_redirect', function () {
 				file_put_contents( BP_CACHE_DIR . '/index.php', "<?php\n" ); // phpcs:ignore WordPress.WP.AlternativeFunctions
 			}
 			$tmp = bp_cache_file() . '.' . getmypid() . '.tmp';
-			if ( false !== file_put_contents( $tmp, '<!-- bp-cache ' . bp_cache_day() . " -->\n" . $html ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
+			if ( false !== file_put_contents( $tmp, bp_cache_marker() . "\n" . $html ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions
 				rename( $tmp, bp_cache_file() );
 			}
 		}
