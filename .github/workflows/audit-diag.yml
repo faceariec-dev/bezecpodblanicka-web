@@ -9,17 +9,9 @@ jobs:
     steps:
       - run: |
           B=https://www.pension48.cz/bp
-          H=$(curl -s $B/poradi/2026/)
-          echo "$H" | grep -o 'var BPT = [^;]*' || echo "$H" | grep -o 'BPT[^<]\{0,200\}'
-          REST=$(echo "$H" | grep -o '"rest":"[^"]*"' | head -1 | cut -d'"' -f4 | sed 's#\\/#/#g')
-          echo "REST=$REST"
-          SEP='?'; case "$REST" in *\?*) SEP='&';; esac
-          for q in nov nova Novak a; do echo "--- q=$q"; curl -s -w '\nHTTP %{http_code}\n' "$REST${SEP}rok=2026&q=$q" | head -c 600; echo; done
-          echo "--- poradi bez JS"; curl -s "$B/poradi/2026/?hledat=nov" | grep -o '<tr>.\{0,200\}' | head -3
-          echo "--- V pořadí je"; echo "$H" | grep -o 'V pořadí je[^<]*'
-          echo "--- zavod bez index.php"; curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' $B/zavod/cercansky-chlum-2026/
-          echo "--- kontakt bez index.php"; curl -s -o /dev/null -w '%{http_code} %{redirect_url}\n' $B/kontakt/
-          echo "--- htaccess"; curl -s -o /dev/null -w '%{http_code}\n' $B/.htaccess
-          echo "--- uvod odkazy"; curl -s $B/ | grep -o 'href="[^"]*index.php[^"]*"' | head -3
-          echo "--- 2027 pravidla"; curl -s $B/pravidla/2027/ | sed 's/<[^>]*>/ /g' | tr -s ' \n' ' ' | grep -o 'Pravidla 2027.\{0,400\}' | head -1
-          echo "--- node/219"; curl -s -o /dev/null -w '%{http_code}\n' $B/node/219
+          curl -s -o /dev/null $B/ ; sleep 2
+          echo "--- uvod odkazy s index.php:"; curl -s $B/ | grep -c 'index.php/' || true
+          curl -s $B/ | grep -o 'href="[^"]*/zavod/[^"]*"' | head -2
+          for u in /zavod/cercansky-chlum-2026/ /kontakt/ /index.php/kontakt/ /fotogalerie/novorocni-konopiste-1 /node/193 /vysledky-zavodu/2016 /fotogalerie/2016 /node/219; do curl -s -o /dev/null -w "%{http_code} $u -> %{redirect_url}\n" $B$u; done
+          for u in /fotogalerie/novorocni-konopiste-1 /node/193; do curl -s -L -o /dev/null -w "po přesměrování: %{http_code} %{url_effective}\n" $B$u; done
+          echo "--- REST"; curl -s -o /dev/null -w "%{http_code} %{time_total}s\n" "$B/wp-json/bp/v1/poradi?rok=2026&q=novak"
