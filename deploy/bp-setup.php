@@ -28,3 +28,20 @@ add_action( 'init', function () {
 	update_option( 'bp_flush_rewrites', 1 );
 	update_option( 'bp_test_setup', '2' );
 }, 1 );
+
+/*
+ * Hezké adresy bez „/index.php/“. Hosting mod_rewrite má (viz .htaccess), jen ho
+ * WordPress neumí poznat a sám přidá do adres index.php. Pak adresa závodu bez
+ * index.php vrací 404 a odkazy vypadají ošklivě.
+ */
+add_filter( 'got_url_rewrite', '__return_true' );
+add_action( 'init', function () {
+	if ( wp_installing() || ! is_blog_installed() ) {
+		return;
+	}
+	if ( 0 === strpos( (string) get_option( 'permalink_structure' ), '/index.php' ) ) {
+		global $wp_rewrite;
+		$wp_rewrite->set_permalink_structure( '/%postname%/' );
+		update_option( 'bp_flush_rewrites', 1 );
+	}
+}, 2 );
