@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'BP_VERSION', '1.1.3' );
+define( 'BP_VERSION', '1.1.4' );
 define( 'BP_FILE', __FILE__ );
 define( 'BP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BP_URL', plugin_dir_url( __FILE__ ) );

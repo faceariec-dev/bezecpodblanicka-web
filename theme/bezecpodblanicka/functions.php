@@ -183,10 +183,10 @@ function bpt_photo_chip( $id ) {
 /** Tabulka výsledků hledání (stejné HTML vykresluje i JS). */
 function bpt_standings_table( $res, $q ) {
 	if ( ! $res['rows'] ) {
-		echo '<p class="muted">Nikoho takového jsme nenašli. Zkuste jen příjmení, bez diakritiky to funguje taky.</p>';
+		echo '<p class="muted">Nikoho takového jsme nenašli. Zkuste zadat jen příjmení, diakritiku psát nemusíte.</p>';
 		return;
 	}
-	echo '<div class="tbl"><table><thead><tr>';
+	echo '<div class="tbl stack"><table><thead><tr>';
 	foreach ( $res['headers'] as $h ) {
 		echo '<th>' . esc_html( $h ) . '</th>';
 	}
@@ -195,20 +195,20 @@ function bpt_standings_table( $res, $q ) {
 		echo '<tr>';
 		foreach ( $res['headers'] as $h ) {
 			$v = $row[ $h ] ?? '';
-			echo '<td' . ( is_numeric( str_replace( array( ',', '.' ), '', $v ) ) && '' !== $v ? ' class="n"' : '' ) . '>' . esc_html( $v ) . '</td>';
+			echo '<td data-l="' . esc_attr( $h ) . '"' . ( is_numeric( str_replace( array( ',', '.' ), '', $v ) ) && '' !== $v ? ' class="n"' : '' ) . '>' . esc_html( $v ) . '</td>';
 		}
 		echo '</tr>';
 	}
 	echo '</tbody></table></div>';
 	if ( $res['total'] > count( $res['rows'] ) ) {
-		echo '<p class="muted small">Zobrazeno prvních ' . count( $res['rows'] ) . ' shod, upřesněte hledání.</p>';
+		echo '<p class="muted small">Zobrazeno prvních ' . count( $res['rows'] ) . ' shod. Upřesněte hledání.</p>';
 	}
 }
 
 /**
  * Česká typografie v textu stránky: nezlomitelná mezera za jednopísmennými
  * předložkami a spojkami (v, k, s, z, o, u, a, i), v datech („1. 1. 2027“)
- * a mezi číslem a jednotkou („10 km“). Mění jen text mezi značkami, ne atributy,
+ * a mezi číslem a jednotkou („10 km“); spojovník s mezerami se mění na pomlčku. Mění jen text mezi značkami, ne atributy,
  * skripty ani styly. Běží uvnitř cache stránek, takže se počítá jen jednou.
  */
 function bpt_cz_typo( $html ) {
@@ -218,6 +218,7 @@ function bpt_cz_typo( $html ) {
 			continue;
 		}
 		$p = preg_replace( '/(?<=^|[\s(„>])([vkszouaiVKSZOUAI]) (?=\S)/u', '$1&nbsp;', $p );
+		$p = str_replace( ' - ', '&nbsp;– ', $p );
 		$p = preg_replace( '/(?<=\d\.) (?=\d)/u', '&nbsp;', $p );
 		$p = preg_replace( '/(?<=\d) (?=(km|m|let|Kč|min|h|%|x)\b)/u', '&nbsp;', $p );
 		$parts[ $i ] = $p;

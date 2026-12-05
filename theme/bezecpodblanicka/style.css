@@ -237,3 +237,30 @@ footer.site .logo{width:84px;height:84px;background:#fff;border-radius:50%;paddi
 @media(max-width:560px){.cal li{grid-template-columns:34px minmax(0,1fr);gap:2px 10px}.cal .no{grid-row:span 3}.cal .st{justify-content:flex-start}.brand b{font-size:22px}.brand .mk{width:50px;height:50px}table{font-size:15px}.search{grid-template-columns:minmax(0,1fr)}}
 @media(prefers-reduced-motion:no-preference){.slides div{transition:opacity 1.2s}.bib{transition:transform .3s}.bib:hover{transform:rotate(0)}.tile{transition:transform .2s}.tile:hover{transform:translateY(-3px)}}
 @media print{header.site,footer.site,.sponsors,.hero .heroside,.btns,.torn{display:none}.hero,.band{background:none;color:#000}}
+
+/* Výsledky hledání v pořadí na mobilu: každý běžec jako karta, bez vodorovného posouvání */
+@media(max-width:640px){
+ .tbl.stack{overflow:visible}
+ .tbl.stack thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ .tbl.stack table,.tbl.stack tbody,.tbl.stack tr,.tbl.stack td{display:block;width:auto}
+ .tbl.stack tr{padding:10px 14px;border-top:1px solid var(--line)}
+ .tbl.stack tbody tr:first-child{border-top:0}
+ .tbl.stack td{display:flex;justify-content:space-between;gap:12px;padding:3px 0;border:0;text-align:right}
+ .tbl.stack td::before{content:attr(data-l);font-weight:700;color:var(--muted);text-align:left;flex:none;max-width:45%}
+ .tbl.stack td:empty{display:none}
+}
+/* Termínovka a výsledky ročníku na mobilu: řádek = karta (číslo, název, datum, odkazy) */
+@media(max-width:640px){
+ .tbl.rk{overflow:visible}
+ .tbl.rk thead{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+ .tbl.rk table,.tbl.rk tbody{display:block}
+ .tbl.rk tr{display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:10px;padding:12px 14px;border-top:1px solid var(--line)}
+ .tbl.rk tbody tr:first-child{border-top:0}
+ .tbl.rk td{display:block;padding:0;border:0}
+ .tbl.rk td.n{grid-row:span 4;font-weight:700;color:var(--muted);text-align:left}
+ .tbl.rk td:nth-child(2) a{font-weight:700;font-size:18px}
+ .tbl.rk td:nth-child(3){color:var(--muted);margin:2px 0 6px}
+ .tbl.rk td:empty{display:none}
+ .tbl.rk td .chips{gap:6px}
+ .tbl.rk td:nth-child(5){margin-top:6px}
+}

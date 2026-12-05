@@ -8,6 +8,11 @@
 
 defined( 'ABSPATH' ) || exit;
 
+/** Věkové rozpětí česky: „16 - 39 let“ → „16–39 let“. */
+function bp_age_range( $s ) {
+	return preg_replace( '/(\d)\s*[-–]\s*(\d)/u', '$1–$2', trim( (string) $s ) );
+}
+
 function bp_standings_table() {
 	global $wpdb;
 	return $wpdb->prefix . 'bp_poradi';
@@ -153,9 +158,9 @@ function bp_rows_to_table( $rows ) {
 		if ( preg_match( '/^(muzi|zeny|muz|zena|zaci|zakyne|dorost\w*|juniori?\w*|veterani?\w*|deti)\b(\s+([a-z])\)?)?$/', $norm, $m ) ) {
 			$g        = preg_replace( '/\s+[A-Za-z]\)?$/u', '', $first );
 			$cat['g'] = 0 === strpos( $norm, 'muz' ) ? 'Muži' : ( 0 === strpos( $norm, 'zen' ) ? 'Ženy' : mb_convert_case( mb_strtolower( $g ), MB_CASE_TITLE ) );
-			$cat['c'] = isset( $m[3] ) ? strtoupper( $m[3] ) . ( isset( $cells[1] ) && preg_match( '/\d/', $cells[1] ) ? ' (' . $cells[1] . ')' : '' ) : '';
+			$cat['c'] = isset( $m[3] ) ? strtoupper( $m[3] ) . ( isset( $cells[1] ) && preg_match( '/\d/', $cells[1] ) ? ' (' . bp_age_range( $cells[1] ) . ')' : '' ) : '';
 		} elseif ( preg_match( '/^([a-z])\)?$/', $norm, $m ) ) {
-			$cat['c'] = strtoupper( $m[1] ) . ( isset( $cells[1] ) && preg_match( '/\d/', $cells[1] ) ? ' (' . $cells[1] . ')' : '' );
+			$cat['c'] = strtoupper( $m[1] ) . ( isset( $cells[1] ) && preg_match( '/\d/', $cells[1] ) ? ' (' . bp_age_range( $cells[1] ) . ')' : '' );
 		} else {
 			return false;
 		}
