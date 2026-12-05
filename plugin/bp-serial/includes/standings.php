@@ -109,6 +109,11 @@ function bp_standings_import( $year, $attachment_id, $season_id ) {
 
 /**
  * Najde řádek s hlavičkou (obsahuje jméno/příjmení) a vrátí hlavičky a datové řádky.
+ *
+ * Kategorie bývají v excelu jako nadpisové řádky mezi bloky („MUŽI“, „A) 16 - 39 let“).
+ * Takové řádky se nezahodí, ale doplní se z nich sloupec Kategorie (např. „Muži A (16 - 39 let)“).
+ * Opakovaná hlavička uvnitř listu se přeskočí, sloupce bez dat se vynechají a první sloupec
+ * bez nadpisu s čísly se jmenuje Pořadí.
  */
 function bp_rows_to_table( $rows ) {
 	$rows = array_values( array_filter( $rows, function ( $r ) {
@@ -126,23 +131,91 @@ function bp_rows_to_table( $rows ) {
 		return null;
 	}
 	$raw_headers = $rows[ $hi ];
-	$headers     = array();
-	$keep        = array();
+	$name_col    = null;
 	foreach ( $raw_headers as $ci => $h ) {
-		$h = trim( preg_replace( '/\s+/', ' ', (string) $h ) );
+		if ( preg_match( '/jmeno|prijmeni|zavodnik|name/', bp_normalize( (string) $h ) ) ) {
+			$name_col = $ci;
+			break;
+		}
+	}
+
+	// Řádky: data, nebo nadpis kategorie.
+	$cat  = array( 'g' => '', 'c' => '' );
+	$read = function ( $r ) use ( &$cat ) {
+		$cells = array_values( array_filter( array_map( function ( $v ) {
+			return trim( preg_replace( '/\s+/', ' ', (string) $v ) );
+		}, $r ), 'strlen' ) );
+		if ( ! $cells ) {
+			return false;
+		}
+		$first = $cells[0];
+		$norm  = bp_normalize( $first );
+		if ( preg_match( '/^(muzi|zeny|muz|zena|zaci|zakyne|dorost\w*|juniori?\w*|veterani?\w*|deti)\b(\s+([a-z])\)?)?$/', $norm, $m ) ) {
+			$g        = preg_replace( '/\s+[A-Za-z]\)?$/u', '', $first );
+			$cat['g'] = 0 === strpos( $norm, 'muz' ) ? 'Muži' : ( 0 === strpos( $norm, 'zen' ) ? 'Ženy' : mb_convert_case( mb_strtolower( $g ), MB_CASE_TITLE ) );
+			$cat['c'] = isset( $m[3] ) ? strtoupper( $m[3] ) . ( isset( $cells[1] ) && preg_match( '/\d/', $cells[1] ) ? ' (' . $cells[1] . ')' : '' ) : '';
+		} elseif ( preg_match( '/^([a-z])\)?$/', $norm, $m ) ) {
+			$cat['c'] = strtoupper( $m[1] ) . ( isset( $cells[1] ) && preg_match( '/\d/', $cells[1] ) ? ' (' . $cells[1] . ')' : '' );
+		} else {
+			return false;
+		}
+		return true;
+	};
+	foreach ( array_slice( $rows, 0, $hi ) as $r ) {
+		$read( $r );
+	}
+	$data = array();
+	$cats = array();
+	foreach ( array_slice( $rows, $hi + 1 ) as $r ) {
+		$is_header = preg_match( '/jmeno|prijmeni|zavodnik/', bp_normalize( implode( ' ', $r ) ) );
+		$no_name   = null !== $name_col && '' === trim( (string) ( $r[ $name_col ] ?? '' ) );
+		if ( $is_header || $read( $r ) || $no_name ) {
+			continue;
+		}
+		if ( count( array_filter( $r, 'strlen' ) ) < 2 ) {
+			continue;
+		}
+		$data[] = $r;
+		$cats[] = trim( $cat['g'] . ' ' . $cat['c'] );
+	}
+	if ( ! $data ) {
+		return null;
+	}
+
+	// Hlavičky: jen sloupce, ve kterých jsou nějaká data.
+	$headers = array();
+	$width   = max( count( $raw_headers ), max( array_map( 'count', $data ) ) );
+	$has_cat = count( array_filter( $cats, 'strlen' ) ) > 0;
+	if ( $has_cat ) {
+		$headers['kat'] = 'Kategorie';
+	}
+	for ( $ci = 0; $ci < $width; $ci++ ) {
+		$vals = array();
+		foreach ( $data as $r ) {
+			$v = trim( (string) ( $r[ $ci ] ?? '' ) );
+			if ( '' !== $v ) {
+				$vals[] = $v;
+			}
+		}
+		if ( ! $vals ) {
+			continue;
+		}
+		$h = trim( preg_replace( '/\s+/', ' ', (string) ( $raw_headers[ $ci ] ?? '' ) ) );
+		$h = mb_strtoupper( mb_substr( $h, 0, 1 ) ) . mb_substr( $h, 1 ); // „počet závodů“ → „Počet závodů“
 		if ( '' === $h ) {
-			// Sloupec bez hlavičky zachováme, jen když v něm jsou data.
-			$has = false;
-			foreach ( array_slice( $rows, $hi + 1, 50 ) as $r ) {
-				if ( isset( $r[ $ci ] ) && '' !== trim( (string) $r[ $ci ] ) ) {
-					$has = true;
-					break;
-				}
+			$numeric = count( array_filter( $vals, function ( $v ) {
+				return (bool) preg_match( '/^\d+\.?\*?$/', $v );
+			} ) ) >= 0.8 * count( $vals );
+			$small = count( array_filter( $vals, function ( $v ) {
+				return is_numeric( $v ) && (int) $v <= 40;
+			} ) ) === count( $vals );
+			if ( $numeric && ( null === $name_col || $ci < $name_col ) && ! in_array( 'Pořadí', $headers, true ) ) {
+				$h = 'Pořadí';
+			} elseif ( $small && null !== $name_col && $ci > $name_col && ! in_array( 'Počet závodů', $headers, true ) && in_array( 'Body', $headers, true ) ) {
+				$h = 'Počet závodů'; // nepojmenovaný sloupec hned za body = počet závodů
+			} else {
+				$h = 'Sloupec ' . ( $ci + 1 );
 			}
-			if ( ! $has ) {
-				continue;
-			}
-			$h = 'Sloupec ' . ( $ci + 1 );
 		}
 		$base = $h;
 		$n    = 2;
@@ -150,19 +223,16 @@ function bp_rows_to_table( $rows ) {
 			$h = $base . ' ' . $n++;
 		}
 		$headers[ $ci ] = $h;
-		$keep[]         = $ci;
 	}
-	$data = array();
-	foreach ( array_slice( $rows, $hi + 1 ) as $r ) {
+	$out = array();
+	foreach ( $data as $k => $r ) {
 		$row = array();
-		foreach ( $keep as $ci ) {
-			$row[ $ci ] = $r[ $ci ] ?? '';
+		foreach ( $headers as $ci => $h ) {
+			$row[ $ci ] = 'kat' === $ci ? $cats[ $k ] : ( $r[ $ci ] ?? '' );
 		}
-		if ( count( array_filter( $row, 'strlen' ) ) >= 2 ) {
-			$data[] = $row;
-		}
+		$out[] = $row;
 	}
-	return $data ? array( 'headers' => $headers, 'rows' => $data ) : null;
+	return array( 'headers' => $headers, 'rows' => $out );
 }
 
 /** Přečte CSV (středník, čárka nebo tabulátor; UTF-8 nebo Windows-1250). */
@@ -339,10 +409,55 @@ function bp_standings_search( $year, $query, $limit = 50 ) {
 		}
 		$res['rows'][] = $d;
 	}
-	$res['total']   = count( $res['rows'] );
-	$res['rows']    = array_slice( $res['rows'], 0, $limit );
-	$res['headers'] = array_keys( $res['headers'] );
-	return $res;
+	$res['total'] = count( $res['rows'] );
+	$res['rows']  = array_slice( $res['rows'], 0, $limit );
+	return bp_standings_compact( array_keys( $res['headers'] ), $res['rows'] ) + array( 'total' => $res['total'] );
+}
+
+/**
+ * Zhuštění výsledku hledání: body z jednotlivých závodů (sloupce „1. závod“, „2“…) do jednoho
+ * sloupce „Body ze závodů“ (např. „1.: 8 · 3.: 1“), sloupce prázdné u všech nalezených pryč.
+ */
+function bp_standings_compact( $headers, $rows ) {
+	$race = array();
+	foreach ( $headers as $h ) {
+		if ( preg_match( '/^(\d+)\.?\s*(zavod)?$/', bp_normalize( trim( $h ) ), $m ) ) {
+			$race[ $h ] = (int) $m[1];
+		}
+	}
+	$out_rows = array();
+	foreach ( $rows as $r ) {
+		$o     = array();
+		$parts = array();
+		foreach ( $r as $h => $v ) {
+			if ( isset( $race[ $h ] ) ) {
+				if ( '' !== trim( (string) $v ) ) {
+					$parts[] = $race[ $h ] . '.: ' . trim( (string) $v );
+				}
+				continue;
+			}
+			$o[ $h ] = $v;
+		}
+		if ( $race ) {
+			$o['Body ze závodů'] = implode( ' · ', $parts );
+		}
+		$out_rows[] = $o;
+	}
+	$keep = array();
+	foreach ( $out_rows as $o ) {
+		foreach ( $o as $h => $v ) {
+			if ( '' !== trim( (string) $v ) ) {
+				$keep[ $h ] = true;
+			}
+		}
+	}
+	$headers = array_values( array_filter( array_keys( $out_rows ? $out_rows[0] : array() ), function ( $h ) use ( $keep ) {
+		return isset( $keep[ $h ] );
+	} ) );
+	foreach ( $out_rows as &$o ) {
+		$o = array_intersect_key( $o, $keep );
+	}
+	return array( 'headers' => $headers, 'rows' => $out_rows );
 }
 
 /** Odkazy ke stažení pořadí ročníku. */
@@ -359,6 +474,22 @@ function bp_standings_downloads( $year ) {
 }
 
 /** JSON pro živé hledání: /wp-json/bp/v1/poradi?rok=2026&q=novak */
+/** Znovu načte soubory pořadí všech ročníků (po aktualizaci pluginu). */
+function bp_standings_reimport_all() {
+	$seasons = get_posts( array( 'post_type' => 'bp_rocnik', 'post_status' => 'any', 'posts_per_page' => -1, 'fields' => 'ids' ) );
+	foreach ( $seasons as $sid ) {
+		$file = (int) get_post_meta( $sid, '_bp_poradi_soubor', true );
+		$year = (int) get_post_field( 'post_name', $sid );
+		if ( $file && $year ) {
+			bp_standings_import( $year, $file, $sid );
+		}
+	}
+	if ( function_exists( 'bp_cache_flush' ) ) {
+		bp_cache_flush();
+	}
+}
+add_action( 'bp_standings_reimport_all', 'bp_standings_reimport_all' );
+
 add_action( 'rest_api_init', function () {
 	register_rest_route( 'bp/v1', '/poradi', array(
 		'methods'             => 'GET',

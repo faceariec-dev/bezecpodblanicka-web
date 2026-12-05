@@ -1,7 +1,7 @@
 /*
 Theme Name: Běžec Podblanicka
 Description: Téma webu seriálu Běžec Podblanicka. Potřebuje plugin „Běžec Podblanicka – seriál“.
-Version: 1.0.4
+Version: 1.1.0
 Requires at least: 6.4
 Requires PHP: 8.0
 Author: Běžec Podblanicka
@@ -114,6 +114,14 @@ nav.main .current-menu-item>a,nav.main .current-menu-ancestor>a,nav.main a[aria-
 .tile .bd{padding:12px 14px 14px;display:grid;gap:4px}
 .tile h3{font-size:24px}
 .tile .cd{font-weight:700;color:var(--green);font-size:14px}
+.tile.rt h3 a{text-decoration:none}.tile.rt h3 a:hover{text-decoration:underline}
+.tile.rt .chips{margin-top:4px}
+.tile.rt .img{display:block}
+.chip small{font-size:11px;font-weight:700;opacity:.75;margin-left:2px}
+/* hledání v pořadí na úvodu */
+.hsearch{display:flex;gap:8px;margin-top:10px}
+.hsearch input{flex:1;min-width:0;min-height:44px;border-radius:8px;border:0;padding:0 12px;font:inherit;font-size:16px;color:#14211a;background:#fff}
+.hsearch .btn{flex:none}
 .cal{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:var(--r);background:var(--surface);overflow:hidden}
 .cal li{display:grid;grid-template-columns:40px 96px minmax(0,1fr) auto;gap:12px;align-items:center;padding:9px 14px;border-top:1px solid var(--line)}
 .cal li:first-child{border-top:0}

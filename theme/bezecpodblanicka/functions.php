@@ -6,7 +6,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'BPT_VERSION', '1.0.4' );
+define( 'BPT_VERSION', '1.1.0' );
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );
@@ -50,10 +50,13 @@ function bpt_default_menu() {
 	if ( ! bpt_plugin_ok() ) {
 		return;
 	}
+	$cur      = bp_current_year();
+	$on_year  = is_singular( 'bp_rocnik' ) ? (int) get_post_field( 'post_name', get_queried_object_id() ) : 0;
+	$terminy  = is_singular( 'bp_rocnik' ) && 'vysledky' === bp_current_view() && $on_year === $cur && bpt_season_has_future( $cur );
 	$items = array(
-		array( 'Termínovka', home_url( '/' ), is_front_page() || is_singular( 'bp_zavod' ) && ! bp_is_past( get_queried_object_id() ) ),
+		array( 'Termínovka', bpt_season_has_future( $cur ) ? bp_url( 'vysledky', $cur ) : home_url( '/' ), $terminy || is_singular( 'bp_zavod' ) && ! bp_is_past( get_queried_object_id() ) ),
 		array( 'Pořadí', bp_url( 'poradi' ), is_singular( 'bp_rocnik' ) && 'poradi' === bp_current_view() ),
-		array( 'Výsledky a foto', bp_url( 'vysledky' ), ( is_singular( 'bp_rocnik' ) && 'vysledky' === bp_current_view() ) || ( is_singular( 'bp_zavod' ) && bp_is_past( get_queried_object_id() ) ) ),
+		array( 'Výsledky a foto', bp_url( 'vysledky' ), ( is_singular( 'bp_rocnik' ) && 'vysledky' === bp_current_view() && ! $terminy ) || ( is_singular( 'bp_zavod' ) && bp_is_past( get_queried_object_id() ) ) ),
 		array( 'Pravidla', bp_url( 'pravidla' ), is_singular( 'bp_rocnik' ) && 'pravidla' === bp_current_view() ),
 		array( 'Kontakt', bp_url( 'kontakt' ), is_page( 'kontakt' ) ),
 	);
@@ -64,10 +67,15 @@ function bpt_default_menu() {
 	echo '</ul>';
 }
 
+/** Má ročník ještě nějaký závod před sebou? (Pak je jeho stránka hlavně termínovka.) */
+function bpt_season_has_future( $year ) {
+	return (bool) bp_get_races( array( 'year' => $year, 'from' => bp_today(), 'limit' => 1 ) );
+}
+
 /** Titulek stránek ročníku. */
 add_filter( 'document_title_parts', function ( $parts ) {
 	if ( bpt_plugin_ok() && is_singular( 'bp_rocnik' ) ) {
-		$names          = array( 'vysledky' => 'Výsledky a fotky', 'poradi' => 'Průběžné pořadí', 'pravidla' => 'Pravidla' );
+		$names          = array( 'vysledky' => bpt_season_has_future( (int) get_the_title() ) ? 'Termínovka a výsledky' : 'Výsledky a fotky', 'poradi' => 'Průběžné pořadí', 'pravidla' => 'Pravidla' );
 		$parts['title'] = $names[ bp_current_view() ] . ' ' . get_the_title();
 	}
 	if ( bpt_plugin_ok() && is_singular( 'bp_zavod' ) ) {
@@ -114,11 +122,53 @@ function bpt_tile( $race, $is_next = false ) {
 	<?php
 }
 
-/** Čipy výsledků (odkaz / PDF / XLS) a fotek pro řádek závodu. */
+/** Čipy výsledků pro řádek závodu: vždy „Výsledky“, formát souboru jen jako drobný doplněk. */
 function bpt_result_chips( $id ) {
 	foreach ( bp_results_links( $id ) as $l ) {
-		printf( '<a class="chip%s" href="%s"%s>%s</a>', 'PDF' === $l['ext'] ? ' w' : '', esc_url( $l['url'] ), '↗' === $l['ext'] ? ' rel="noopener" target="_blank"' : '', esc_html( '↗' === $l['ext'] ? 'Výsledky ↗' : $l['ext'] ) );
+		$web = '↗' === $l['ext'];
+		printf(
+			'<a class="chip" href="%s"%s>Výsledky%s</a>',
+			esc_url( $l['url'] ),
+			$web ? ' rel="noopener" target="_blank"' : '',
+			$web ? ' ↗' : ' <small>' . esc_html( $l['ext'] ) . '</small>'
+		);
 	}
+}
+
+/** Místo zkrácené pro seznam: bez odkazů a dlouhých upřesnění v závorkách. */
+function bpt_short_place( $m ) {
+	$m = preg_replace( '#\s*[-–,]?\s*https?://\S+#u', '', (string) $m );
+	$m = preg_replace( '/\s*\(.*?\)/u', '', $m );
+	$m = trim( $m, " \t\n-–," );
+	if ( mb_strlen( $m ) > 48 ) {
+		$m = mb_substr( $m, 0, strrpos( mb_substr( $m, 0, 48 ), ',' ) ?: 46 ) . '…';
+	}
+	return $m;
+}
+
+/** Karta proběhlého závodu na úvodu: fotka, datum, název, výsledky a fotky. */
+function bpt_result_tile( $race ) {
+	$id  = $race->ID;
+	$d   = bp_race_date( $id );
+	$ph  = bp_gallery_ids( $id, 1 );
+	$img = $ph ? wp_get_attachment_image_url( $ph[0], 'bp-tile' ) : ( has_post_thumbnail( $id ) ? get_the_post_thumbnail_url( $id, 'bp-tile' ) : '' );
+	$url = get_permalink( $id );
+	?>
+	<div class="tile rt">
+		<a class="img" href="<?php echo esc_url( $url ); ?>" style="background-image:url('<?php echo esc_url( $img ?: bpt_img( 'hero.jpg' ) ); ?>')" tabindex="-1" aria-hidden="true"><div class="date"><b><?php echo esc_html( gmdate( 'j', strtotime( $d ) ) ); ?></b><span><?php echo esc_html( bp_month_short( $d ) . ' ' . substr( $d, 0, 4 ) ); ?></span></div></a>
+		<div class="bd">
+			<h3><a href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( get_the_title( $id ) ); ?></a></h3>
+			<div class="chips"><?php
+			if ( bp_results_links( $id ) ) {
+				bpt_result_chips( $id );
+			} else {
+				echo '<span class="muted small">Výsledky doplníme</span>';
+			}
+			bpt_photo_chip( $id );
+			?></div>
+		</div>
+	</div>
+	<?php
 }
 
 function bpt_photo_chip( $id ) {
