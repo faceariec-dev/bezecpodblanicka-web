@@ -1,22 +1,17 @@
-name: Audit – rozbor souboru pořadí
+name: Audit – test načtení pořadí
 on:
   push:
     branches: [claude/project-thread-piysgo]
-    paths: [.github/workflows/audit-diag.yml]
+    paths: [.github/workflows/audit-diag.yml, dev/audit/test-poradi.php, plugin/bp-serial/includes/standings.php]
 jobs:
   diag:
     runs-on: ubuntu-latest
     steps:
-      - run: pip install -q openpyxl
+      - uses: actions/checkout@v4
       - run: |
-          for f in bezec_podblanicka_2026.xlsx poradi_k_vyhlaseni_bezec_podblanicka_2026.xlsx; do curl -s -o $f https://www.bezecpodblanicka.cz/sites/default/files/$f; done
-          python3 - <<'PY'
-          import openpyxl
-          for f in ['bezec_podblanicka_2026.xlsx','poradi_k_vyhlaseni_bezec_podblanicka_2026.xlsx']:
-              wb=openpyxl.load_workbook(f,data_only=True)
-              print('=====',f)
-              for ws in wb.worksheets:
-                  print('--- list',repr(ws.title),ws.sheet_state,ws.max_row,'x',ws.max_column)
-                  for i,row in enumerate(ws.iter_rows(values_only=True)):
-                      if i<8 or i in (40,41,42,200,201): print(i+1,[c for c in row[:12]])
-          PY
+          mkdir -p /tmp/p && cd /tmp/p
+          python3 -c "import json;d=json.load(open('$GITHUB_WORKSPACE/migrace/vystup/import.json'));[print(r['poradi_soubor']['url']) for r in d['rocniky'] if r.get('poradi_soubor')]" > urls.txt
+          cat urls.txt
+          while read u; do curl -s -O "$u"; done < urls.txt
+          ls -la
+          php $GITHUB_WORKSPACE/dev/audit/test-poradi.php /tmp/p/*.xlsx

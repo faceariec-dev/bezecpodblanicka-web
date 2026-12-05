@@ -109,6 +109,11 @@ function bp_standings_import( $year, $attachment_id, $season_id ) {
 
 /**
  * Najde řádek s hlavičkou (obsahuje jméno/příjmení) a vrátí hlavičky a datové řádky.
+ *
+ * Kategorie bývají v excelu jako nadpisové řádky mezi bloky („MUŽI“, „A) 16 - 39 let“).
+ * Takové řádky se nezahodí, ale doplní se z nich sloupec Kategorie (např. „Muži A (16 - 39 let)“).
+ * Opakovaná hlavička uvnitř listu se přeskočí, sloupce bez dat se vynechají a první sloupec
+ * bez nadpisu s čísly se jmenuje Pořadí.
  */
 function bp_rows_to_table( $rows ) {
 	$rows = array_values( array_filter( $rows, function ( $r ) {
@@ -126,23 +131,80 @@ function bp_rows_to_table( $rows ) {
 		return null;
 	}
 	$raw_headers = $rows[ $hi ];
-	$headers     = array();
-	$keep        = array();
+	$name_col    = null;
 	foreach ( $raw_headers as $ci => $h ) {
-		$h = trim( preg_replace( '/\s+/', ' ', (string) $h ) );
+		if ( preg_match( '/jmeno|prijmeni|zavodnik|name/', bp_normalize( (string) $h ) ) ) {
+			$name_col = $ci;
+			break;
+		}
+	}
+
+	// Řádky: data, nebo nadpis kategorie.
+	$cat  = array( 'g' => '', 'c' => '' );
+	$read = function ( $r ) use ( &$cat ) {
+		$cells = array_values( array_filter( array_map( function ( $v ) {
+			return trim( preg_replace( '/\s+/', ' ', (string) $v ) );
+		}, $r ), 'strlen' ) );
+		if ( ! $cells ) {
+			return false;
+		}
+		$first = $cells[0];
+		$norm  = bp_normalize( $first );
+		if ( preg_match( '/^(muzi|zeny|muz|zena|zaci|zakyne|dorost\w*|juniori?\w*|veterani?\w*|deti)\b(\s+([a-z])\)?)?$/', $norm, $m ) ) {
+			$cat['g'] = mb_convert_case( mb_strtolower( preg_replace( '/\s+[A-Za-z]\)?$/u', '', $first ) ), MB_CASE_TITLE );
+			$cat['c'] = isset( $m[3] ) ? strtoupper( $m[3] ) . ( isset( $cells[1] ) && preg_match( '/\d/', $cells[1] ) ? ' (' . $cells[1] . ')' : '' ) : '';
+		} elseif ( preg_match( '/^([a-z])\)?$/', $norm, $m ) ) {
+			$cat['c'] = strtoupper( $m[1] ) . ( isset( $cells[1] ) && preg_match( '/\d/', $cells[1] ) ? ' (' . $cells[1] . ')' : '' );
+		} else {
+			return false;
+		}
+		return true;
+	};
+	foreach ( array_slice( $rows, 0, $hi ) as $r ) {
+		$read( $r );
+	}
+	$data = array();
+	$cats = array();
+	foreach ( array_slice( $rows, $hi + 1 ) as $r ) {
+		$is_header = preg_match( '/jmeno|prijmeni|zavodnik/', bp_normalize( implode( ' ', $r ) ) );
+		$no_name   = null !== $name_col && '' === trim( (string) ( $r[ $name_col ] ?? '' ) );
+		if ( $is_header || $read( $r ) || $no_name ) {
+			continue;
+		}
+		if ( count( array_filter( $r, 'strlen' ) ) < 2 ) {
+			continue;
+		}
+		$data[] = $r;
+		$cats[] = trim( $cat['g'] . ' ' . $cat['c'] );
+	}
+	if ( ! $data ) {
+		return null;
+	}
+
+	// Hlavičky: jen sloupce, ve kterých jsou nějaká data.
+	$headers = array();
+	$width   = max( count( $raw_headers ), max( array_map( 'count', $data ) ) );
+	$has_cat = count( array_filter( $cats, 'strlen' ) ) > 0;
+	if ( $has_cat ) {
+		$headers['kat'] = 'Kategorie';
+	}
+	for ( $ci = 0; $ci < $width; $ci++ ) {
+		$vals = array();
+		foreach ( $data as $r ) {
+			$v = trim( (string) ( $r[ $ci ] ?? '' ) );
+			if ( '' !== $v ) {
+				$vals[] = $v;
+			}
+		}
+		if ( ! $vals ) {
+			continue;
+		}
+		$h = trim( preg_replace( '/\s+/', ' ', (string) ( $raw_headers[ $ci ] ?? '' ) ) );
 		if ( '' === $h ) {
-			// Sloupec bez hlavičky zachováme, jen když v něm jsou data.
-			$has = false;
-			foreach ( array_slice( $rows, $hi + 1, 50 ) as $r ) {
-				if ( isset( $r[ $ci ] ) && '' !== trim( (string) $r[ $ci ] ) ) {
-					$has = true;
-					break;
-				}
-			}
-			if ( ! $has ) {
-				continue;
-			}
-			$h = 'Sloupec ' . ( $ci + 1 );
+			$numeric = count( array_filter( $vals, function ( $v ) {
+				return (bool) preg_match( '/^\d+\.?\*?$/', $v );
+			} ) ) >= 0.8 * count( $vals );
+			$h = ( $numeric && ( null === $name_col || $ci < $name_col ) && ! in_array( 'Pořadí', $headers, true ) ) ? 'Pořadí' : 'Sloupec ' . ( $ci + 1 );
 		}
 		$base = $h;
 		$n    = 2;
@@ -150,19 +212,16 @@ function bp_rows_to_table( $rows ) {
 			$h = $base . ' ' . $n++;
 		}
 		$headers[ $ci ] = $h;
-		$keep[]         = $ci;
 	}
-	$data = array();
-	foreach ( array_slice( $rows, $hi + 1 ) as $r ) {
+	$out = array();
+	foreach ( $data as $k => $r ) {
 		$row = array();
-		foreach ( $keep as $ci ) {
-			$row[ $ci ] = $r[ $ci ] ?? '';
+		foreach ( $headers as $ci => $h ) {
+			$row[ $ci ] = 'kat' === $ci ? $cats[ $k ] : ( $r[ $ci ] ?? '' );
 		}
-		if ( count( array_filter( $row, 'strlen' ) ) >= 2 ) {
-			$data[] = $row;
-		}
+		$out[] = $row;
 	}
-	return $data ? array( 'headers' => $headers, 'rows' => $data ) : null;
+	return array( 'headers' => $headers, 'rows' => $out );
 }
 
 /** Přečte CSV (středník, čárka nebo tabulátor; UTF-8 nebo Windows-1250). */
