@@ -82,6 +82,24 @@ foreach ( bp_season_years() as $y ) {
 			<?php endif; ?>
 		</article>
 		<div class="heroside">
+			<?php
+			$soon = $next ? bp_get_races( array( 'from' => $today, 'limit' => 2, 'exclude' => array( $next->ID ) ) ) : array();
+			if ( $soon ) :
+				?>
+				<div class="hcard soon"><h2>Další závody</h2>
+					<ul>
+					<?php foreach ( $soon as $r ) :
+						$sd = bp_race_date( $r->ID );
+						$sn = bp_race_number( $r->ID );
+						?>
+						<li><a href="<?php echo esc_url( get_permalink( $r ) ); ?>">
+							<span class="sd"><b><?php echo esc_html( wp_date( 'j', strtotime( $sd ) ) ); ?></b><?php echo esc_html( bp_month_short( $sd ) ); ?></span>
+							<span class="st"><b><?php echo esc_html( get_the_title( $r ) ); ?></b><small><?php echo esc_html( ( $sn ? $sn . '. závod · ' : '' ) . bp_until( $sd ) ); ?></small></span>
+						</a></li>
+					<?php endforeach; ?>
+					</ul>
+				</div>
+			<?php endif; ?>
 			<?php if ( $p_year ) :
 				$stav    = (string) bp_season_setting( $p_year, 'poradi_stav' );
 				$konecne = false !== stripos( $stav, 'konečn' );

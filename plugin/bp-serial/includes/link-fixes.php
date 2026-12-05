@@ -110,37 +110,77 @@ function bp_data_fix_standings_2025() {
 	return wp_json_encode( $info, JSON_UNESCAPED_UNICODE );
 }
 
+/**
+ * Údaje závodů převzaté ze starého webu: oprava chyb převodu a češtiny
+ * (trať „závodu“, místo „A“ nebo „z“, odkaz na mapu v místě, „zámeckýpark“, příliš dlouhé věty).
+ */
+function bp_data_fix_race_texts() {
+	$misto = array(
+		'Přírodní divadlo - zámeckýpark Konopiště'         => 'Přírodní divadlo, zámecký park Konopiště',
+		'Přírodní divadlo - park Konopiště'                => 'Přírodní divadlo, zámecký park Konopiště',
+		'SENOHRABY – ,,Vávrův palouk“ 49.8905664N, 14.7214503E' => 'Senohraby, Vávrův palouk',
+		'Zámecká 1 Rataje nad Sázavou 285 07. Startujeme přímo na nádvoří zámku.' => 'Nádvoří zámku, Rataje nad Sázavou',
+		'Hvězdonice - osada Merida, cca 500 m. proti proudu od lávky pro pěší na pravém břehu řeky Sázavy' => 'Hvězdonice, osada Merida (pravý břeh Sázavy, asi 500 m od lávky)',
+		'Masarykovo nám., Benešov u Prahy'                 => 'Masarykovo náměstí, Benešov',
+		'Čechtice - koupaliště U Vojtěcha - přístup z Vlašimské ulice' => 'Čechtice, koupaliště U Vojtěcha (vstup z Vlašimské ulice)',
+		'náměstí v Louňovicích pod Blaníkem před zámkem'   => 'Náměstí před zámkem, Louňovice pod Blaníkem',
+		'Vlašim – sportovní areál ZŠ Vorlina'              => 'Vlašim, sportovní areál ZŠ Vorlina',
+		'obec Veliš, okres Benešov'                        => 'Veliš u Benešova',
+		'svah Karlova v Benešově'                          => 'Svah Karlova, Benešov',
+		'zámek ve Zruči nad Sázavou'                       => 'Zámek, Zruč nad Sázavou',
+		'Mladá Vožice, město a okolí, okr. Tábor, Jihočeský kraj (cca 20km z Tábora, Pacova, Vlašimi, Votic)' => 'Mladá Vožice',
+	);
+	$ids  = get_posts( array( 'post_type' => 'bp_zavod', 'post_status' => 'any', 'posts_per_page' => -1, 'fields' => 'ids' ) );
+	$good = array(); // dobré místo podle názvu závodu (z jiného ročníku)
+	foreach ( $ids as $id ) {
+		$m = trim( (string) get_post_meta( $id, '_bp_misto', true ) );
+		$m = $misto[ $m ] ?? $m;
+		if ( mb_strlen( $m ) > 2 ) {
+			$good[ get_the_title( $id ) ] = $m;
+		}
+	}
+	foreach ( $ids as $id ) {
+		$m = trim( (string) get_post_meta( $id, '_bp_misto', true ) );
+		if ( preg_match( '#^(.*?)\s*[-–]\s*(https?://\S+)$#u', $m, $x ) ) {
+			$m = $x[1];
+			if ( ! get_post_meta( $id, '_bp_mapy_url', true ) ) {
+				update_post_meta( $id, '_bp_mapy_url', esc_url_raw( $x[2] ) );
+			}
+		}
+		$m = $misto[ $m ] ?? $m;
+		if ( '' !== $m && mb_strlen( $m ) <= 2 ) {
+			$m = $good[ get_the_title( $id ) ] ?? '';
+		}
+		if ( $m !== (string) get_post_meta( $id, '_bp_misto', true ) ) {
+			'' === $m ? delete_post_meta( $id, '_bp_misto' ) : update_post_meta( $id, '_bp_misto', $m );
+		}
+		$t = trim( (string) get_post_meta( $id, '_bp_trate', true ) );
+		if ( preg_match( '/^z[aá]vodu?$/iu', $t ) ) {
+			delete_post_meta( $id, '_bp_trate' );
+		} elseif ( preg_match( '/^(\d+(?:,\d+)?\s*km)\s*\((do seriálu.*)\)\.?$/iu', $t, $x ) ) {
+			update_post_meta( $id, '_bp_trate', $x[1] );
+			if ( ! get_post_meta( $id, '_bp_kategorie_trate', true ) ) {
+				update_post_meta( $id, '_bp_kategorie_trate', 'Do seriálu se ženám 55+ a mužům 70+ počítá trať 5 km, ostatním 15 km.' );
+			}
+		}
+	}
+	bp_cache_flush();
+}
+
 /* Jednorázově: krátké a rychlé, proto přímo při načtení stránky (wp-cron na hostingu nemusí běžet hned). */
 add_action( 'init', function () {
-	if ( wp_installing() || get_option( 'bp_data_fix' ) === '2' || get_transient( 'bp_data_fix_lock' ) ) {
+	$done = (int) get_option( 'bp_data_fix', 0 );
+	if ( wp_installing() || $done >= 3 || get_transient( 'bp_data_fix_lock' ) ) {
 		return;
 	}
 	set_transient( 'bp_data_fix_lock', 1, 300 );
-	update_option( 'bp_data_fix', '2' );
-	bp_link_fix_run();
-	update_option( 'bp_data_fix_log', bp_data_fix_standings_2025() );
+	update_option( 'bp_data_fix', '3' );
+	if ( $done < 2 ) {
+		bp_link_fix_run();
+		update_option( 'bp_data_fix_log', bp_data_fix_standings_2025() );
+	}
+	bp_data_fix_race_texts();
 	delete_transient( 'bp_data_fix_lock' );
 }, 30 );
 
 
-// Dočasně: výpis údajů závodů ke kontrole češtiny.
-add_action( 'rest_api_init', function () {
-	register_rest_route( 'bp/v1', '/udaje-kontrola', array( 'methods' => 'GET', 'permission_callback' => '__return_true', 'callback' => function () {
-		$out = array();
-		foreach ( get_posts( array( 'post_type' => 'bp_zavod', 'post_status' => 'publish', 'posts_per_page' => -1 ) ) as $p ) {
-			$r = array( 's' => $p->post_name, 't' => $p->post_title );
-			foreach ( array( 'misto', 'trate', 'kategorie_trate', 'startovne', 'poradatel', 'poznamka' ) as $k ) {
-				$v = (string) get_post_meta( $p->ID, '_bp_' . $k, true );
-				if ( '' !== $v ) {
-					$r[ $k ] = $v;
-				}
-			}
-			$out[] = $r;
-		}
-		$s = array();
-		foreach ( get_posts( array( 'post_type' => 'bp_rocnik', 'post_status' => 'any', 'posts_per_page' => -1 ) ) as $p ) {
-			$s[] = array( 'rok' => $p->post_name, 'text' => wp_strip_all_tags( $p->post_content ) );
-		}
-		return array( 'zavody' => $out, 'rocniky' => $s );
-	} ) );
-} );

@@ -92,7 +92,14 @@ nav.main .current-menu-item>a,nav.main .current-menu-ancestor>a,nav.main a[aria-
 .btn.sec{border-color:currentColor}
 .heroside{display:grid;gap:10px}
 .hcard{background:rgba(255,255,255,.1);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.22);border-radius:var(--r);padding:14px 16px}
-.hcard h2{font-size:26px}.hcard p{margin:4px 0 0;font-size:17px;opacity:.92}
+.hcard h2{font-size:26px}
+.hcard.soon ul{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.hcard.soon a{display:flex;align-items:center;gap:12px;color:#fff;text-decoration:none;padding:8px;border-radius:10px;background:rgba(255,255,255,.08)}
+.hcard.soon a:hover{background:rgba(255,255,255,.16)}
+.hcard.soon .sd{flex:none;width:58px;text-align:center;background:var(--lime);color:var(--lime-ink);border-radius:8px;padding:4px 0;font:800 15px/1 var(--display);text-transform:uppercase}
+.hcard.soon .sd b{display:block;font-size:28px}
+.hcard.soon .st b{display:block;font-size:19px;line-height:1.25}
+.hcard.soon .st small{display:block;font-size:16px;opacity:.9}.hcard p{margin:4px 0 0;font-size:17px;opacity:.92}
 .dots{display:flex;gap:6px;margin-top:4px}.dots button{width:28px;height:6px;border-radius:3px;border:0;background:rgba(255,255,255,.4);cursor:pointer;padding:0}.dots button[aria-pressed=true]{background:var(--lime)}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px}
 .panel h2{font-size:28px;margin-bottom:6px}
@@ -264,3 +271,8 @@ footer.site .logo{width:84px;height:84px;background:#fff;border-radius:50%;paddi
  .tbl.rk td .chips{gap:6px}
  .tbl.rk td:nth-child(5){margin-top:6px}
 }
+.contact{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:16px;margin-top:16px}
+.contact h2{font-size:28px;margin-bottom:8px}
+.contact .btn{text-transform:none;font-family:var(--body);font-size:19px}
+.people{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.people a{color:var(--green);font-weight:600}
