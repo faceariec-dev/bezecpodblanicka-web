@@ -1,5 +1,6 @@
 name: Snímky stránek (audit)
 on:
+  workflow_dispatch:
   push:
     branches: [claude/project-thread-piysgo]
     paths: [.github/workflows/snimky-ux.yml]
