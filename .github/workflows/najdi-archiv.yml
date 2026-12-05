@@ -1,14 +1,17 @@
 name: Hledani odkazu archive.org
 on:
-  push:
-    branches: [claude/project-thread-piysgo]
-    paths: [.github/workflows/najdi-archiv.yml, dev/audit/archiv-odkazy.txt, dev/audit/archiv-nahrady.txt]
+  workflow_dispatch:
 jobs:
   grep:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
       - shell: bash {0}
         run: |
-          t() { r=$(curl -s -L -m 30 -A "Mozilla/5.0" -o p.html -w '%{http_code} %{url_effective}' "$1"); ti=$(grep -o '<title>[^<]*' p.html | head -1 | cut -c8-90); n=$(grep -ci '<tr' p.html); echo "   $r | $ti | tr=$n"; }
-          while read k u; do r=$(curl -s -L -m 30 -A "Mozilla/5.0" -o p.html -w '%{http_code}' "$u"); ti=$(grep -o '<title>[^<]*' p.html | head -1 | cut -c8-100); h=$(grep -o '<h1[^>]*>[^<]*' p.html | head -1 | sed 's/<[^>]*>//'); n=$(grep -o '<tr' p.html | wc -l); d=$(grep -oE '[0-9]{1,2}\. ?[0-9]{1,2}\. ?20[0-9]{2}' p.html | head -1); echo "$k | $r | $ti | $h | $d | tr=$n"; done < dev/audit/archiv-nahrady.txt
+          B=https://www.pension48.cz/bp
+          curl -s -o /dev/null "$B/wp-cron.php?doing_wp_cron"; sleep 40; curl -s -o /dev/null "$B/wp-cron.php?doing_wp_cron"; sleep 30
+          for s in benesovska-desitka-2017 konopistska-desitka-2024 konopistsky-pulmaraton-2026 novorocni-konopiste-2020 zimni-beh-na-blanik-2016 beh-na-javorovou-skalu-2021; do
+            echo "== $s"; curl -s "$B/zavod/$s/?x=$RANDOM" | grep -oE 'href="https?://[^"]*(sport-base|irontime|archive|javor)[^"]*"' | sort -u
+          done
+          echo "== archiv celkem na strankach zavodu:"; for y in 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026; do curl -s "$B/vysledky/$y/?x=$RANDOM" | grep -c 'web.archive.org'; done | paste -sd' '
+          echo "== poradi 2025"; curl -s "$B/wp-json/bp/v1/poradi?rok=2025&q=hasman" | head -c 800; echo
+          curl -s "$B/poradi/2025/?x=$RANDOM" | grep -oE '<h1[^>]*>[^<]*|Kategorie|Konečné pořadí[^<]*' | sort -u | head
