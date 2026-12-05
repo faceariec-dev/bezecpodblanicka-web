@@ -1,0 +1,75 @@
+https://www.pension48.cz/bp/
+Běžec Podblanicka
+3024 px
+H1: NOVOROČNÍ KONOPIŠTĚ
+A: PROPOZICE
+H2: KONEČNÉ POŘADÍ 2026
+P: Konečné.
+A: NAJÍT SE
+P: Termínovka v telefonu: přidejte si kalendář závodů, změny se propíšou samy.
+A: PŘIDAT DO KALENDÁŘE
+H2: NADCHÁZEJÍCÍ ZÁVODY
+A: Termínovka PDF
+A: Celá termínovka 2027
+A: iCal
+H3: NOVOROČNÍ KONOPIŠTĚ
+H3: VOŽICKÝ VYTRVALOSTNÍ BĚH
+H3: KONOPIŠŤSKÝ PŮLMARATON
+H3: ČERČANSKÝ CHLUM
+H3: ŠTĚPÁNOVSKÝ TRHÁK
+H3: BĚH NA VESELÝ VRCH
+H2: PROBĚHLO V SEZÓNĚ 2026
+A: Výsledky a fotky 2026
+LI: 21 ne 29. 11. Podzimní běh lyžařů Výsledky ↗
+A: Výsledky ↗
+LI: 20 st 28. 10. Sokolský běh Louňovice Výsledky ↗ Fotky (27)
+A: Fotky (27)
+LI: 19 so 3. 10. Běh zámeckým parkem PDF Fotky (21)
+A: PDF
+A: Fotky (21)
+LI: 18 ne 20. 9. Benešovská osmička Výsledky ↗ Fotky (31)
+A: Fotky (31)
+LI: 17 so 5. 9. Vlašimský posvícenský běh Výsledky ↗
+LI: 16 so 29. 8. Kácovský běh XLS Fotky (31)
+A: XLS
+LI: 15 so 1. 8. Běh na Kamenný stůl Výsledky ↗ Fotky (29)
+A: Fotky (29)
+LI: 14 so 11. 7. Hvězdonice – Ondřejov PDF Fotky (33)
+A: Fotky (33)
+LI: 13 so 20. 6. Velíšskej přespolňák Výsledky ↗
+LI: 12 so 13. 6. Neveklovské běhy PDF
+LI: 11 ne 7. 6. Konopišťská desítka Výsledky ↗
+LI: 10 ne 24. 5. Teplýšovický běh Výsledky ↗ Fotky (24)
+A: Fotky (24)
+LI: 9 so 16. 5. Zručský májový běh Výsledky ↗ Fotky (35)
+A: Fotky (35)
+LI: 8 pá 8. 5. Memoriál obětí fašismu DOC Fotky (20)
+A: DOC
+A: Fotky (20)
+LI: 7 pá 1. 5. Karlovský kopcovák PDF Fotky (33)
+LI: 6 so 25. 4. Běh na Veselý vrch Výsledky ↗ Fotky (37)
+A: Fotky (37)
+LI: 5 so 11. 4. Štěpánovský trhák PDF Fotky (5)
+A: Fotky (5)
+LI: 4 so 21. 3. Čerčanský Chlum XLS Fotky (27)
+LI: 3 so 14. 3. Konopišťský půlmaraton Výsledky ↗ Fotky (34)
+A: Fotky (34)
+LI: 2 so 7. 3. Vožický vytrvalostní běh PDF
+LI: 1 čt 1. 1. Novoroční Konopiště Výsledky ↗
+H2: JAK SERIÁL FUNGUJE
+P: Body se sbírají na všech bodovaných závodech. Do celkového pořadí se počítá 11 nejlepších výsledků, hodnocen je, kdo má aspoň 4 závody. Oceňuje se 1.–6. místo v každé kategorii.
+A: PRAVIDLA
+H3: VÝSLEDKY A FOTKY OD ROKU 2016
+P: Každý závod každého ročníku má na jednom místě výsledky i fotogalerii.
+A: 2027
+A: 2026
+A: 2025
+A: 2024
+A: 2023
+A: 2022
+A: 2021
+A: 2020
+A: 2019
+A: 2018
+A: 2017
+A: 2016

@@ -1,0 +1,45 @@
+https://www.pension48.cz/bp/poradi/2026/?hledat=novak
+Průběžné pořadí 2026 – Běžec Podblanicka
+1444 px
+H1: POŘADÍ 2026
+A: Průběžné pořadí (XLS)
+A: Pořadí k vyhlášení (XLS)
+A: 2026
+A: 2023
+A: 2022
+A: 2021
+A: 2020
+A: 2019
+A: 2018
+A: 2017
+A: 2016
+P: Konečné. V pořadí je 1440 běžců. Najděte se podle jména, celé pořadí si můžete stáhnout.
+TH: Sloupec 1
+TH: Jméno a příjmení
+TH: Ročník
+TH: Klub
+TH: Body
+TH: přepočet
+TH: počet závodů
+TH: 1. závod
+TH: 2. závod
+TH: 3. závod
+TH: 4. závod
+TH: 5. závod
+TH: 6. závod
+TH: 7. závod
+TH: 8. závod
+TH: 9. závod
+TH: 10. závod
+TH: 11. závod
+TH: 12. závod
+TH: 13. závod
+TH: 14. závod
+TH: 15. závod
+TH: 16. závod
+TH: 17. závod
+TH: 18. závod
+TH: 19. závod
+TH: 20. závod
+TH: 21. závod
+P: Chyba v pořadí? Napište nám přes kontakt. Pravidla bodování najdete v Pravidlech 2026.
