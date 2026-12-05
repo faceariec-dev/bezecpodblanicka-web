@@ -1,0 +1,92 @@
+<?php
+/**
+ * Oprava odkazů na výsledky: časomíry SportBase a Irontime přesunuly výsledky
+ * na nové adresy. Odkazy na internetový archiv (web.archive.org) na webu nechceme.
+ * Spouští se jednou po aktualizaci pluginu.
+ */
+
+defined( 'ABSPATH' ) || exit;
+
+/** Nové adresy výsledků podle závodu (slug => adresa). Ověřeno podle názvu a data závodu. */
+function bp_link_fix_map() {
+	return array(
+		'benesovska-desitka-2017'     => 'https://sport-base.eu/competitions/benesovska-desitka-2017/results',
+		'benesovska-desitka-2019'     => 'https://sport-base.eu/competitions/benesovska-desitka-2019/results',
+		'benesovska-desitka-2021'     => 'https://sport-base.eu/competitions/benesovska-desitka-2021/results',
+		'konopistska-desitka-2017'    => 'https://sport-base.eu/competitions/konopistska-desitka-21-rocnik-2017/results',
+		'konopistska-desitka-2020'    => 'https://sport-base.eu/competitions/konopistska-desitka-24-rocnik-2020/results',
+		'konopistska-desitka-2021'    => 'https://sport-base.eu/competitions/konopistska-desitka-25-rocnik-2021/results',
+		'konopistska-desitka-2022'    => 'https://sport-base.eu/competitions/konopistska-desitka-26-rocnik-2022/results',
+		'konopistska-desitka-2023'    => 'https://sport-base.eu/competitions/konopistska-desitka-27-rocnik-2023/results',
+		'konopistska-desitka-2024'    => 'https://sport-base.eu/competitions/konopistska-desitka-28-rocnik-2024/results',
+		'konopistska-desitka-2025'    => 'https://sport-base.eu/competitions/konopistska-desitka-29-rocnik-2025/results',
+		'konopistsky-pulmaraton-2023' => 'https://sport-base.eu/competitions/konopistsky-pulmaraton-k21-2023/results',
+		'konopistsky-pulmaraton-2024' => 'https://sport-base.eu/competitions/konopistsky-pulmaraton-2024/results',
+		'konopistsky-pulmaraton-2025' => 'https://sport-base.eu/competitions/konopistsky-pulmaraton-2025/results',
+		'konopistsky-pulmaraton-2026' => 'https://sport-base.eu/competitions/konopiste21-26/results',
+		'novorocni-konopiste-2020'    => 'https://sport-base.eu/competitions/novorocni-beh-20-rocnik-bezeckeho-zavodu-2020/results',
+		'novorocni-konopiste-2022'    => 'https://sport-base.eu/competitions/novorocni-beh-21-rocnik-bezeckeho-zavodu-2022/results',
+		'novorocni-konopiste-2023'    => 'https://sport-base.eu/competitions/novorocni-beh-22-rocnik-bezeckeho-zavodu-2023/results',
+		'novorocni-konopiste-2024'    => 'https://sport-base.eu/competitions/novorocni-beh-23-rocnik-bezeckeho-zavodu-2024/results',
+		'novorocni-konopiste-2025'    => 'https://sport-base.eu/competitions/novorocni-beh-24-rocnik-2025/results',
+		'novorocni-konopiste-2026'    => 'https://sport-base.eu/competitions/novorocnibeh-26/results',
+		'podzimni-beh-lyzaru-2016'    => 'https://irontime.cz/vysledky215/',
+		'vlasimska-desitka-2016'      => 'https://irontime.cz/vysledky134/',
+		'zimni-beh-na-blanik-2016'    => 'https://irontime.cz/vysledky118/',
+	);
+}
+
+/** Mrtvý nebo archivní odkaz, který se má nahradit novou adresou (nebo odebrat). */
+function bp_link_fix_is_dead( $url ) {
+	return (bool) preg_match( '#web\.archive\.org|//(www\.)?sport-base\.cz/|//vysledky\.irontime\.cz#i', $url );
+}
+
+/** Projde všechny závody a opraví odkazy na výsledky. */
+function bp_link_fix_run() {
+	$map = bp_link_fix_map();
+	$ids = get_posts( array( 'post_type' => 'bp_zavod', 'post_status' => 'any', 'posts_per_page' => -1, 'fields' => 'ids' ) );
+	foreach ( $ids as $id ) {
+		$text = (string) get_post_meta( $id, '_bp_vysledky_odkazy', true );
+		$new  = $map[ get_post_field( 'post_name', $id ) ] ?? '';
+		if ( ! bp_link_fix_is_dead( $text ) && ( ! $new || false !== strpos( $text, $new ) ) ) {
+			continue;
+		}
+		$out = array();
+		foreach ( preg_split( '/\R/', $text ) as $line ) {
+			if ( '' !== trim( $line ) && ! bp_link_fix_is_dead( $line ) ) {
+				$out[] = $line;
+			}
+		}
+		if ( $new && false === strpos( implode( "\n", $out ), $new ) ) {
+			array_unshift( $out, $new );
+		}
+		update_post_meta( $id, '_bp_vysledky_odkazy', implode( "\n", $out ) );
+	}
+	bp_cache_flush();
+}
+add_action( 'bp_link_fix_run', 'bp_link_fix_run' );
+
+/**
+ * Konečné pořadí 2025 (na starém webu chybělo, poslal ho pořadatel).
+ * Nahraje se k ročníku 2025, jen když tam žádný soubor pořadí ještě není.
+ */
+function bp_data_fix_standings_2025() {
+	$file = BP_DIR . 'data/konecne-poradi-2025.xlsx';
+	if ( ! is_readable( $file ) ) {
+		return;
+	}
+	bp_ensure_season( 2025 );
+	$season = bp_get_season( 2025 );
+	if ( ! $season || get_post_meta( $season->ID, '_bp_poradi_soubor', true ) ) {
+		return;
+	}
+	$att = bp_import_file( array( 'soubor' => $file, 'popis' => 'Konečné pořadí 2025' ), $season->ID, '/rocniky/2025', array(), BP_DIR );
+	if ( is_wp_error( $att ) ) {
+		return;
+	}
+	update_post_meta( $season->ID, '_bp_poradi_soubor', $att );
+	update_post_meta( $season->ID, '_bp_poradi_stav', 'konečné' );
+	bp_standings_import( 2025, $att, $season->ID );
+	bp_cache_flush();
+}
+add_action( 'bp_link_fix_run', 'bp_data_fix_standings_2025', 5 );

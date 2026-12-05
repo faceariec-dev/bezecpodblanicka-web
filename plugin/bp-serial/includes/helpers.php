@@ -272,7 +272,7 @@ function bp_results_links( $post_id ) {
 		if ( false !== strpos( $line, '|' ) ) {
 			list( $label, $url ) = array_map( 'trim', explode( '|', $line, 2 ) );
 		}
-		if ( ! preg_match( '#^(https?://[^\s]+|/[^\s]*)$#i', $url ) ) {
+		if ( ! preg_match( '#^(https?://[^\s]+|/[^\s]*)$#i', $url ) || false !== stripos( $url, 'web.archive.org' ) ) {
 			continue;
 		}
 		$ext = bp_ext_label( $url, '↗' );
