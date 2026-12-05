@@ -30,13 +30,13 @@ Galerií celkem: 193
 
 ## Akce jen s fotkami (založí se jako „Vyhodnocení / jiná akce“)
 
-- 2017-12-10 Vyhodnocení (10 fotek)
+- 2017-12-10 Mikulášský běh (9 fotek)
 - 2018-12-01 Slavnostní vyhodnocení (39 fotek)
 - 2019-04-18 Jarní běh U Kanálu (10 fotek)
 - 2019-12-07 Závěrečný večer Benešov (16 fotek)
-- 2021-12-04 Vyhodnocení BP 2021 (10 fotek)
 - 2021-12-04 Mikulášská štafeta (3 fotek)
 - 2021-12-04 Vyhodnocení BP 2020 (10 fotek)
+- 2021-12-04 Vyhodnocení BP 2021 (10 fotek)
 - 2023-12-10 Štafety a vyhodnocení seriálu (22 fotek)
 - 2024-12-08 Vyhodnocení (14 fotek)
 - 2025-12-07 Vyhodnocení (15 fotek)
