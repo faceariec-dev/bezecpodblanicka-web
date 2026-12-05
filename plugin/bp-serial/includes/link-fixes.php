@@ -122,3 +122,25 @@ add_action( 'init', function () {
 	delete_transient( 'bp_data_fix_lock' );
 }, 30 );
 
+
+// Dočasně: výpis údajů závodů ke kontrole češtiny.
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'bp/v1', '/udaje-kontrola', array( 'methods' => 'GET', 'permission_callback' => '__return_true', 'callback' => function () {
+		$out = array();
+		foreach ( get_posts( array( 'post_type' => 'bp_zavod', 'post_status' => 'publish', 'posts_per_page' => -1 ) ) as $p ) {
+			$r = array( 's' => $p->post_name, 't' => $p->post_title );
+			foreach ( array( 'misto', 'trate', 'kategorie_trate', 'startovne', 'poradatel', 'poznamka' ) as $k ) {
+				$v = (string) get_post_meta( $p->ID, '_bp_' . $k, true );
+				if ( '' !== $v ) {
+					$r[ $k ] = $v;
+				}
+			}
+			$out[] = $r;
+		}
+		$s = array();
+		foreach ( get_posts( array( 'post_type' => 'bp_rocnik', 'post_status' => 'any', 'posts_per_page' => -1 ) ) as $p ) {
+			$s[] = array( 'rok' => $p->post_name, 'text' => wp_strip_all_tags( $p->post_content ) );
+		}
+		return array( 'zavody' => $out, 'rocniky' => $s );
+	} ) );
+} );
