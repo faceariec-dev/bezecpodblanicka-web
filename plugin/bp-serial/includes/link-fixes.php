@@ -175,10 +175,17 @@ add_action( 'rest_api_init', function () {
 				// Nová databáze: schéma + všechny čitelné řádky (po blocích podle rowid, poškozené bloky přeskočí).
 				$new = $file . '.nova';
 				@unlink( $new );
+				try {
+					$pdo->exec( "VACUUM INTO '" . str_replace( "'", "''", $new ) . "'" );
+					$out['vacuum'] = 'ok';
+				} catch ( Throwable $e ) {
+					$out['vacuum'] = $e->getMessage();
+					@unlink( $new );
+				}
 				$pdo->exec( "ATTACH DATABASE '" . str_replace( "'", "''", $new ) . "' AS nova" );
 				$objs = $pdo->query( "SELECT type, name, tbl_name, sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY type='table' DESC" )->fetchAll( PDO::FETCH_ASSOC );
 				$lost = array();
-				foreach ( $objs as $o ) {
+				foreach ( 'ok' === $out['vacuum'] ? array() : $objs as $o ) {
 					if ( 'table' !== $o['type'] ) {
 						continue;
 					}
@@ -204,7 +211,7 @@ add_action( 'rest_api_init', function () {
 						$lost[ $t ] = $n;
 					}
 				}
-				foreach ( $objs as $o ) {
+				foreach ( 'ok' === $out['vacuum'] ? array() : $objs as $o ) {
 					if ( 'table' === $o['type'] ) {
 						continue;
 					}
