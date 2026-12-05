@@ -2,7 +2,7 @@ name: Hledani odkazu archive.org
 on:
   push:
     branches: [claude/project-thread-piysgo]
-    paths: [.github/workflows/najdi-archiv.yml, dev/audit/archiv-odkazy.txt]
+    paths: [.github/workflows/najdi-archiv.yml, dev/audit/archiv-odkazy.txt, dev/audit/archiv-nahrady.txt]
 jobs:
   grep:
     runs-on: ubuntu-latest
@@ -11,5 +11,4 @@ jobs:
       - shell: bash {0}
         run: |
           t() { r=$(curl -s -L -m 30 -A "Mozilla/5.0" -o p.html -w '%{http_code} %{url_effective}' "$1"); ti=$(grep -o '<title>[^<]*' p.html | head -1 | cut -c8-90); n=$(grep -ci '<tr' p.html); echo "   $r | $ti | tr=$n"; }
-          curl -s https://sport-base.eu/sitemap.xml -o sm.xml; grep -o '<loc>[^<]*' sm.xml | wc -l
-          grep -o '<loc>[^<]*' sm.xml | cut -c6- | grep -iE 'benes|konopist|novoroc|k21|k-21|javor' | sort
+          while read k u; do r=$(curl -s -L -m 30 -A "Mozilla/5.0" -o p.html -w '%{http_code}' "$u"); ti=$(grep -o '<title>[^<]*' p.html | head -1 | cut -c8-100); h=$(grep -o '<h1[^>]*>[^<]*' p.html | head -1 | sed 's/<[^>]*>//'); n=$(grep -o '<tr' p.html | wc -l); d=$(grep -oE '[0-9]{1,2}\. ?[0-9]{1,2}\. ?20[0-9]{2}' p.html | head -1); echo "$k | $r | $ti | $h | $d | tr=$n"; done < dev/audit/archiv-nahrady.txt
