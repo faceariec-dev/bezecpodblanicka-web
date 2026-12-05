@@ -13,6 +13,6 @@ jobs:
             echo "== $s"; curl -s "$B/zavod/$s/?x=$RANDOM" | grep -oE 'href="https?://[^"]*(sport-base|irontime|archive|javor)[^"]*"' | sort -u
           done
           echo "== archiv celkem na strankach zavodu:"; for y in 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026; do curl -s "$B/vysledky/$y/?x=$RANDOM" | grep -c 'web.archive.org'; done | paste -sd' '
-          echo "== db"; curl -s "$B/wp-json/bp/v1/stav-db"; echo
+          echo "== db"; curl -s "$B/wp-json/bp/v1/stav-db?akce=reindex"; echo; curl -s "$B/wp-json/bp/v1/stav-oprav?spustit=1" | head -c 600; echo
           echo "== poradi 2025"; curl -s "$B/wp-json/bp/v1/poradi?rok=2025&q=hasman" | head -c 800; echo
           curl -s "$B/poradi/2025/?x=$RANDOM" | grep -oE '<h1[^>]*>[^<]*|Kategorie|Konečné pořadí[^<]*' | sort -u | head
