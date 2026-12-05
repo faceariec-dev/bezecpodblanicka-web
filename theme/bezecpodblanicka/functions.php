@@ -6,7 +6,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'BPT_VERSION', '1.2.0' );
+define( 'BPT_VERSION', '1.2.1' );
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );
@@ -51,12 +51,10 @@ function bpt_default_menu() {
 		return;
 	}
 	$cur      = bp_current_year();
-	$on_year  = is_singular( 'bp_rocnik' ) ? (int) get_post_field( 'post_name', get_queried_object_id() ) : 0;
-	$terminy  = is_singular( 'bp_rocnik' ) && 'vysledky' === bp_current_view() && $on_year === $cur && bpt_season_has_future( $cur );
+	// Jedna položka pro termínovku i výsledky: v tabulce ročníku jsou u proběhlých závodů rovnou výsledky a fotky.
 	$items = array(
-		array( 'Termínovka', bpt_season_has_future( $cur ) ? bp_url( 'vysledky', $cur ) : home_url( '/' ), $terminy || is_singular( 'bp_zavod' ) && ! bp_is_past( get_queried_object_id() ) ),
+		array( 'Termínovka a výsledky', bp_url( 'vysledky', $cur ), ( is_singular( 'bp_rocnik' ) && 'vysledky' === bp_current_view() ) || is_singular( 'bp_zavod' ) ),
 		array( 'Pořadí', bp_url( 'poradi' ), is_singular( 'bp_rocnik' ) && 'poradi' === bp_current_view() ),
-		array( 'Výsledky a foto', bp_url( 'vysledky' ), ( is_singular( 'bp_rocnik' ) && 'vysledky' === bp_current_view() && ! $terminy ) || ( is_singular( 'bp_zavod' ) && bp_is_past( get_queried_object_id() ) ) ),
 		array( 'Pravidla', bp_url( 'pravidla' ), is_singular( 'bp_rocnik' ) && 'pravidla' === bp_current_view() ),
 		array( 'Kontakt', bp_url( 'kontakt' ), is_page( 'kontakt' ) ),
 	);
