@@ -9,7 +9,7 @@ fs.mkdirSync(OUT, { recursive: true });
   const p0 = await b.newPage();
   await p0.goto(B);
   const zav = await p0.$$eval('a[href*="/zavod/"]', (as) => [...new Set(as.map((a) => a.href))]);
-  const pages = { uvod: B, 'zavod-pristi': zav[0], 'zavod-probehly': B + 'zavod/cercansky-chlum-2026/', vysledky: B + 'vysledky/2026/', poradi: B + 'poradi/2026/?hledat=novak', pravidla: B + 'pravidla/2026/', kontakt: B + 'kontakt/', 'zavod-stary': B + 'zavod/novorocni-konopiste-2016/' };
+  const pages = { uvod: B, 'zavod-pristi': B + 'zavod/novorocni-konopiste-2027/', 'zavod-probehly': B + 'zavod/cercansky-chlum-2026/', vysledky: B + 'vysledky/2027/', poradi: B + 'poradi/2026/?hledat=novak' };
   fs.writeFileSync(OUT + '/odkazy-zavodu-na-uvodu.txt', zav.join('\n'));
   for (const [n, u] of Object.entries(pages)) {
     if (!u) continue;
@@ -17,6 +17,8 @@ fs.mkdirSync(OUT, { recursive: true });
       const p = await b.newPage({ viewport: { width: w, height: h }, deviceScaleFactor: 1 });
       await p.goto(u, { waitUntil: 'load', timeout: 60000 });
       await p.waitForTimeout(800);
+      const errs = await p.evaluate(() => (document.body.innerText.match(/(Fatal error|Warning|Notice|Deprecated):[^\n]{0,160}/g) || []).join('\n'));
+      if (errs) fs.writeFileSync(`${OUT}/${n}-CHYBA.txt`, errs);
       await p.screenshot({ path: `${OUT}/${n}-${d}.jpg`, fullPage: true, type: 'jpeg', quality: 60 });
       if (d === 'desktop') {
         const t = await p.evaluate(() => {
