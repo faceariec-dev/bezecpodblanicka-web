@@ -94,7 +94,7 @@ foreach ( bp_season_years() as $y ) {
 						?>
 						<li><a href="<?php echo esc_url( get_permalink( $r ) ); ?>">
 							<span class="sd"><b><?php echo esc_html( wp_date( 'j', strtotime( $sd ) ) ); ?></b><?php echo esc_html( bp_month_short( $sd ) ); ?></span>
-							<span class="st"><b><?php echo esc_html( get_the_title( $r ) ); ?></b><small><?php echo esc_html( ( $sn ? $sn . '. závod · ' : '' ) . bp_until( $sd ) ); ?></small></span>
+							<span class="st"><b><?php echo esc_html( get_the_title( $r ) ); ?></b><small><?php echo esc_html( ( $sn ? $sn . '. závod · ' : '' ) . ( $sn ? mb_strtolower( mb_substr( bp_until( $sd ), 0, 1 ) ) . mb_substr( bp_until( $sd ), 1 ) : bp_until( $sd ) ) ); ?></small></span>
 						</a></li>
 					<?php endforeach; ?>
 					</ul>
