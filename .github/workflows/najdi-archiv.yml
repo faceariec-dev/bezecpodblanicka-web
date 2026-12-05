@@ -8,8 +8,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          wget -q -r -l 6 -np -nH -P site --reject '*.pdf,*.jpg,*.jpeg,*.png,*.xls,*.xlsx,*.doc,*.docx,*.zip,*.webp,*.gif,*.ics' -X /bp/wp-content,/bp/wp-json https://www.pension48.cz/bp/ || true
-          find site -type f | wc -l
-          grep -rho 'https\?://web\.archive\.org[^"< ]*' site | sort | uniq -c | sort -rn | head -50
-          echo "STRANKY:"; grep -rlc 'web\.archive\.org' site | head -80
-          echo "POCET: $(grep -rho 'https\?://web\.archive\.org[^"< ]*' site | sort -u | wc -l)"
+          for B in https://www.pension48.cz/bp/ https://www.bezecpodblanicka.cz/novy/; do
+            rm -rf site; echo "=== $B"
+            wget -q -e robots=off -U "Mozilla/5.0" -r -l 5 -np -nH -P site --reject '*.pdf,*.jpg,*.jpeg,*.png,*.xls,*.xlsx,*.doc,*.docx,*.zip,*.webp,*.gif,*.ics,*.css,*.js' "$B" || true
+            echo "SOUBORU: $(find site -type f | wc -l)"
+            grep -rho 'https\?://web\.archive\.org[^"< ]*' site | sort -u | head -60
+            echo "STRANKY:"; grep -rl 'web\.archive\.org' site | head -60
+            echo "POCET: $(grep -rho 'https\?://web\.archive\.org[^"< ]*' site | sort -u | wc -l)"
+          done
