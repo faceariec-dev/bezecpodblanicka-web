@@ -143,3 +143,25 @@ add_action( 'rest_api_init', function () {
 		return array( 'run' => $run, 'lock' => get_transient( 'bp_data_fix_lock' ), 'inst' => wp_installing(), 'fix' => get_option( 'bp_data_fix' ), 'log' => get_option( 'bp_data_fix_log' ), 'att' => $s ? get_post_meta( $s->ID, '_bp_poradi_soubor', true ) : null, 'k2024' => array_map( function ( $p ) { return $p->post_name; }, get_posts( array( 'post_type' => 'bp_zavod', 'posts_per_page' => 5, 's' => 'Konopišťská desítka', 'post_status' => 'any' ) ) ) );
 	} ) );
 } );
+
+// Dočasně: kontrola a oprava databáze testovacího webu (SQLite hlásí „database disk image is malformed“).
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'bp/v1', '/stav-db', array( 'methods' => 'GET', 'permission_callback' => '__return_true', 'callback' => function ( $req ) {
+		$file = defined( 'FQDB' ) ? FQDB : WP_CONTENT_DIR . '/database/' . ( defined( 'DB_FILE' ) ? DB_FILE : '.ht.sqlite' );
+		$out  = array( 'file' => basename( $file ), 'size' => @filesize( $file ) );
+		try {
+			$pdo = new PDO( 'sqlite:' . $file );
+			$pdo->setAttribute( PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION );
+			$pdo->exec( 'PRAGMA busy_timeout=20000' );
+			if ( 'reindex' === $req->get_param( 'akce' ) ) {
+				$out['zaloha'] = copy( $file, $file . '.zaloha-' . gmdate( 'Ymd-His' ) );
+				$pdo->exec( 'REINDEX' );
+				$out['reindex'] = 'ok';
+			}
+			$out['check'] = $pdo->query( 'PRAGMA integrity_check(30)' )->fetchAll( PDO::FETCH_COLUMN );
+		} catch ( Throwable $e ) {
+			$out['chyba'] = $e->getMessage();
+		}
+		return $out;
+	} ) );
+} );
