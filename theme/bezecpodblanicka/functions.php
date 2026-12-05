@@ -6,7 +6,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'BPT_VERSION', '1.1.0' );
+define( 'BPT_VERSION', '1.2.0' );
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );
@@ -204,3 +204,29 @@ function bpt_standings_table( $res, $q ) {
 		echo '<p class="muted small">Zobrazeno prvních ' . count( $res['rows'] ) . ' shod, upřesněte hledání.</p>';
 	}
 }
+
+/**
+ * Česká typografie v textu stránky: nezlomitelná mezera za jednopísmennými
+ * předložkami a spojkami (v, k, s, z, o, u, a, i), v datech („1. 1. 2027“)
+ * a mezi číslem a jednotkou („10 km“). Mění jen text mezi značkami, ne atributy,
+ * skripty ani styly. Běží uvnitř cache stránek, takže se počítá jen jednou.
+ */
+function bpt_cz_typo( $html ) {
+	$parts = preg_split( '#(<script\b.*?</script>|<style\b.*?</style>|<textarea\b.*?</textarea>|<pre\b.*?</pre>|<[^>]+>)#is', $html, -1, PREG_SPLIT_DELIM_CAPTURE );
+	foreach ( $parts as $i => $p ) {
+		if ( '' === $p || '<' === $p[0] ) {
+			continue;
+		}
+		$p = preg_replace( '/(?<=^|[\s(„>])([vkszouaiVKSZOUAI]) (?=\S)/u', '$1&nbsp;', $p );
+		$p = preg_replace( '/(?<=\d\.) (?=\d)/u', '&nbsp;', $p );
+		$p = preg_replace( '/(?<=\d) (?=(km|m|let|Kč|min|h|%|x)\b)/u', '&nbsp;', $p );
+		$parts[ $i ] = $p;
+	}
+	return implode( '', $parts );
+}
+add_action( 'template_redirect', function () {
+	if ( is_feed() || is_admin() ) {
+		return;
+	}
+	ob_start( 'bpt_cz_typo' );
+}, 20 );
