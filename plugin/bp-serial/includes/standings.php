@@ -151,7 +151,8 @@ function bp_rows_to_table( $rows ) {
 		$first = $cells[0];
 		$norm  = bp_normalize( $first );
 		if ( preg_match( '/^(muzi|zeny|muz|zena|zaci|zakyne|dorost\w*|juniori?\w*|veterani?\w*|deti)\b(\s+([a-z])\)?)?$/', $norm, $m ) ) {
-			$cat['g'] = mb_convert_case( mb_strtolower( preg_replace( '/\s+[A-Za-z]\)?$/u', '', $first ) ), MB_CASE_TITLE );
+			$g        = preg_replace( '/\s+[A-Za-z]\)?$/u', '', $first );
+			$cat['g'] = 0 === strpos( $norm, 'muz' ) ? 'Muži' : ( 0 === strpos( $norm, 'zen' ) ? 'Ženy' : mb_convert_case( mb_strtolower( $g ), MB_CASE_TITLE ) );
 			$cat['c'] = isset( $m[3] ) ? strtoupper( $m[3] ) . ( isset( $cells[1] ) && preg_match( '/\d/', $cells[1] ) ? ' (' . $cells[1] . ')' : '' ) : '';
 		} elseif ( preg_match( '/^([a-z])\)?$/', $norm, $m ) ) {
 			$cat['c'] = strtoupper( $m[1] ) . ( isset( $cells[1] ) && preg_match( '/\d/', $cells[1] ) ? ' (' . $cells[1] . ')' : '' );
@@ -204,7 +205,16 @@ function bp_rows_to_table( $rows ) {
 			$numeric = count( array_filter( $vals, function ( $v ) {
 				return (bool) preg_match( '/^\d+\.?\*?$/', $v );
 			} ) ) >= 0.8 * count( $vals );
-			$h = ( $numeric && ( null === $name_col || $ci < $name_col ) && ! in_array( 'Pořadí', $headers, true ) ) ? 'Pořadí' : 'Sloupec ' . ( $ci + 1 );
+			$small = count( array_filter( $vals, function ( $v ) {
+				return is_numeric( $v ) && (int) $v <= 40;
+			} ) ) === count( $vals );
+			if ( $numeric && ( null === $name_col || $ci < $name_col ) && ! in_array( 'Pořadí', $headers, true ) ) {
+				$h = 'Pořadí';
+			} elseif ( $small && null !== $name_col && $ci > $name_col && ! in_array( 'Počet závodů', $headers, true ) && in_array( 'Body', $headers, true ) ) {
+				$h = 'Počet závodů'; // nepojmenovaný sloupec hned za body = počet závodů
+			} else {
+				$h = 'Sloupec ' . ( $ci + 1 );
+			}
 		}
 		$base = $h;
 		$n    = 2;
@@ -398,10 +408,55 @@ function bp_standings_search( $year, $query, $limit = 50 ) {
 		}
 		$res['rows'][] = $d;
 	}
-	$res['total']   = count( $res['rows'] );
-	$res['rows']    = array_slice( $res['rows'], 0, $limit );
-	$res['headers'] = array_keys( $res['headers'] );
-	return $res;
+	$res['total'] = count( $res['rows'] );
+	$res['rows']  = array_slice( $res['rows'], 0, $limit );
+	return bp_standings_compact( array_keys( $res['headers'] ), $res['rows'] ) + array( 'total' => $res['total'] );
+}
+
+/**
+ * Zhuštění výsledku hledání: body z jednotlivých závodů (sloupce „1. závod“, „2“…) do jednoho
+ * sloupce „Body ze závodů“ (např. „1.: 8 · 3.: 1“), sloupce prázdné u všech nalezených pryč.
+ */
+function bp_standings_compact( $headers, $rows ) {
+	$race = array();
+	foreach ( $headers as $h ) {
+		if ( preg_match( '/^(\d+)\.?\s*(zavod)?$/', bp_normalize( trim( $h ) ), $m ) ) {
+			$race[ $h ] = (int) $m[1];
+		}
+	}
+	$out_rows = array();
+	foreach ( $rows as $r ) {
+		$o     = array();
+		$parts = array();
+		foreach ( $r as $h => $v ) {
+			if ( isset( $race[ $h ] ) ) {
+				if ( '' !== trim( (string) $v ) ) {
+					$parts[] = $race[ $h ] . '.: ' . trim( (string) $v );
+				}
+				continue;
+			}
+			$o[ $h ] = $v;
+		}
+		if ( $race ) {
+			$o['Body ze závodů'] = implode( ' · ', $parts );
+		}
+		$out_rows[] = $o;
+	}
+	$keep = array();
+	foreach ( $out_rows as $o ) {
+		foreach ( $o as $h => $v ) {
+			if ( '' !== trim( (string) $v ) ) {
+				$keep[ $h ] = true;
+			}
+		}
+	}
+	$headers = array_values( array_filter( array_keys( $out_rows ? $out_rows[0] : array() ), function ( $h ) use ( $keep ) {
+		return isset( $keep[ $h ] );
+	} ) );
+	foreach ( $out_rows as &$o ) {
+		$o = array_intersect_key( $o, $keep );
+	}
+	return array( 'headers' => $headers, 'rows' => $out_rows );
 }
 
 /** Odkazy ke stažení pořadí ročníku. */
@@ -418,6 +473,22 @@ function bp_standings_downloads( $year ) {
 }
 
 /** JSON pro živé hledání: /wp-json/bp/v1/poradi?rok=2026&q=novak */
+/** Znovu načte soubory pořadí všech ročníků (po aktualizaci pluginu). */
+function bp_standings_reimport_all() {
+	$seasons = get_posts( array( 'post_type' => 'bp_rocnik', 'post_status' => 'any', 'posts_per_page' => -1, 'fields' => 'ids' ) );
+	foreach ( $seasons as $sid ) {
+		$file = (int) get_post_meta( $sid, '_bp_poradi_soubor', true );
+		$year = (int) get_post_field( 'post_name', $sid );
+		if ( $file && $year ) {
+			bp_standings_import( $year, $file, $sid );
+		}
+	}
+	if ( function_exists( 'bp_cache_flush' ) ) {
+		bp_cache_flush();
+	}
+}
+add_action( 'bp_standings_reimport_all', 'bp_standings_reimport_all' );
+
 add_action( 'rest_api_init', function () {
 	register_rest_route( 'bp/v1', '/poradi', array(
 		'methods'             => 'GET',
