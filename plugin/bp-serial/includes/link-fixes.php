@@ -131,6 +131,9 @@ add_action( 'rest_api_init', function () {
 			try {
 				bp_link_fix_run();
 				$run = bp_data_fix_standings_2025();
+				if ( $req->get_param( 'poradi' ) ) {
+					bp_standings_reimport_all();
+				}
 				update_option( 'bp_data_fix', '2' );
 				update_option( 'bp_data_fix_log', $run );
 				global $wpdb;
