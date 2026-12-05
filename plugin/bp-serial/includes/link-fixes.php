@@ -158,6 +158,80 @@ add_action( 'rest_api_init', function () {
 				$pdo->exec( 'REINDEX' );
 				$out['reindex'] = 'ok';
 			}
+			if ( 'diag' === $req->get_param( 'akce' ) || 'obnova' === $req->get_param( 'akce' ) ) {
+				$tabs = $pdo->query( "SELECT name, sql FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'" )->fetchAll( PDO::FETCH_KEY_PAIR );
+				$diag = array();
+				foreach ( $tabs as $t => $sql ) {
+					try {
+						$diag[ $t ] = (int) $pdo->query( 'SELECT COUNT(*) FROM "' . $t . '"' )->fetchColumn();
+						$pdo->query( 'SELECT * FROM "' . $t . '"' )->fetchAll();
+					} catch ( Throwable $e ) {
+						$diag[ $t ] = 'CHYBA ' . $e->getMessage();
+					}
+				}
+				$out['tabulky'] = $diag;
+			}
+			if ( 'obnova' === $req->get_param( 'akce' ) ) {
+				// Nová databáze: schéma + všechny čitelné řádky (po blocích podle rowid, poškozené bloky přeskočí).
+				$new = $file . '.nova';
+				@unlink( $new );
+				$pdo->exec( "ATTACH DATABASE '" . str_replace( "'", "''", $new ) . "' AS nova" );
+				$objs = $pdo->query( "SELECT type, name, tbl_name, sql FROM sqlite_master WHERE sql IS NOT NULL AND name NOT LIKE 'sqlite_%' ORDER BY type='table' DESC" )->fetchAll( PDO::FETCH_ASSOC );
+				$lost = array();
+				foreach ( $objs as $o ) {
+					if ( 'table' !== $o['type'] ) {
+						continue;
+					}
+					$pdo->exec( preg_replace( '/^CREATE TABLE\s+("?)([^\s("]+)\1/i', 'CREATE TABLE nova."$2"', $o['sql'] ) );
+					$t = $o['name'];
+					try {
+						$pdo->exec( 'INSERT INTO nova."' . $t . '" SELECT * FROM main."' . $t . '"' );
+					} catch ( Throwable $e ) {
+						$max = 0;
+						foreach ( array( 'SELECT MAX(rowid) FROM main."' . $t . '"' ) as $q ) {
+							try { $max = (int) $pdo->query( $q )->fetchColumn(); } catch ( Throwable $e2 ) { $max = 2000000; }
+						}
+						$n = 0;
+						for ( $a = 0; $a <= $max; $a += 50 ) {
+							try {
+								$pdo->exec( 'INSERT OR IGNORE INTO nova."' . $t . '" SELECT * FROM main."' . $t . '" WHERE rowid > ' . $a . ' AND rowid <= ' . ( $a + 50 ) );
+							} catch ( Throwable $e3 ) {
+								for ( $r = $a + 1; $r <= $a + 50; $r++ ) {
+									try { $pdo->exec( 'INSERT OR IGNORE INTO nova."' . $t . '" SELECT * FROM main."' . $t . '" WHERE rowid = ' . $r ); } catch ( Throwable $e4 ) { $n++; }
+								}
+							}
+						}
+						$lost[ $t ] = $n;
+					}
+				}
+				foreach ( $objs as $o ) {
+					if ( 'table' === $o['type'] ) {
+						continue;
+					}
+					try {
+						$pdo->exec( preg_replace( '/^(CREATE\s+(?:UNIQUE\s+)?(?:INDEX|TRIGGER|VIEW)\s+(?:IF NOT EXISTS\s+)?)("?)([^\s("]+)\2/i', '$1nova."$3"', $o['sql'] ) );
+					} catch ( Throwable $e ) {
+						$lost[ 'obj:' . $o['name'] ] = $e->getMessage();
+					}
+				}
+				$out['ztraceno'] = $lost;
+				$chk = new PDO( 'sqlite:' . $new );
+				$out['nova_check'] = $chk->query( 'PRAGMA integrity_check(5)' )->fetchAll( PDO::FETCH_COLUMN );
+				$out['nova_pocty'] = array();
+				foreach ( array_keys( $tabs ) as $t ) {
+					try { $out['nova_pocty'][ $t ] = (int) $chk->query( 'SELECT COUNT(*) FROM "' . $t . '"' )->fetchColumn(); } catch ( Throwable $e ) { $out['nova_pocty'][ $t ] = 'x'; }
+				}
+				$chk = null;
+				$pdo->exec( 'DETACH DATABASE nova' );
+				if ( 'ano' === $req->get_param( 'vymenit' ) && array( 'ok' ) === $out['nova_check'] ) {
+					$pdo = null;
+					$out['zaloha_stara'] = rename( $file, $file . '.poskozena-' . gmdate( 'Ymd-His' ) );
+					@unlink( $file . '-wal' );
+					@unlink( $file . '-shm' );
+					$out['vymeneno'] = rename( $new, $file );
+					return $out;
+				}
+			}
 			$out['check'] = $pdo->query( 'PRAGMA integrity_check(30)' )->fetchAll( PDO::FETCH_COLUMN );
 		} catch ( Throwable $e ) {
 			$out['chyba'] = $e->getMessage();
