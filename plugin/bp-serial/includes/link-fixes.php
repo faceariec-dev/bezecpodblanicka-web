@@ -124,8 +124,19 @@ add_action( 'init', function () {
 
 // Dočasně: stav oprav pro kontrolu po nasazení.
 add_action( 'rest_api_init', function () {
-	register_rest_route( 'bp/v1', '/stav-oprav', array( 'methods' => 'GET', 'permission_callback' => '__return_true', 'callback' => function () {
+	register_rest_route( 'bp/v1', '/stav-oprav', array( 'methods' => 'GET', 'permission_callback' => '__return_true', 'callback' => function ( $req ) {
+		$run = null;
+		if ( $req->get_param( 'spustit' ) ) {
+			try {
+				bp_link_fix_run();
+				$run = bp_data_fix_standings_2025();
+				update_option( 'bp_data_fix', '2' );
+				update_option( 'bp_data_fix_log', $run );
+			} catch ( Throwable $e ) {
+				$run = 'CHYBA: ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine();
+			}
+		}
 		$s = bp_get_season( 2025 );
-		return array( 'fix' => get_option( 'bp_data_fix' ), 'log' => get_option( 'bp_data_fix_log' ), 'att' => $s ? get_post_meta( $s->ID, '_bp_poradi_soubor', true ) : null, 'k2024' => array_map( function ( $p ) { return $p->post_name; }, get_posts( array( 'post_type' => 'bp_zavod', 'posts_per_page' => 5, 's' => 'Konopišťská desítka', 'post_status' => 'any' ) ) ) );
+		return array( 'run' => $run, 'lock' => get_transient( 'bp_data_fix_lock' ), 'inst' => wp_installing(), 'fix' => get_option( 'bp_data_fix' ), 'log' => get_option( 'bp_data_fix_log' ), 'att' => $s ? get_post_meta( $s->ID, '_bp_poradi_soubor', true ) : null, 'k2024' => array_map( function ( $p ) { return $p->post_name; }, get_posts( array( 'post_type' => 'bp_zavod', 'posts_per_page' => 5, 's' => 'Konopišťská desítka', 'post_status' => 'any' ) ) ) );
 	} ) );
 } );
