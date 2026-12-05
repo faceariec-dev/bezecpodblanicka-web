@@ -73,31 +73,59 @@ add_action( 'bp_link_fix_run', 'bp_link_fix_run' );
 function bp_data_fix_standings_2025() {
 	$file = BP_DIR . 'data/konecne-poradi-2025.xlsx';
 	if ( ! is_readable( $file ) ) {
-		return;
+		return 'soubor chybí';
 	}
 	bp_ensure_season( 2025 );
 	$season = bp_get_season( 2025 );
-	if ( ! $season || get_post_meta( $season->ID, '_bp_poradi_soubor', true ) ) {
-		return;
+	if ( ! $season ) {
+		return 'ročník 2025 nejde založit';
 	}
-	$att = bp_import_file( array( 'soubor' => $file, 'popis' => 'Konečné pořadí 2025' ), $season->ID, '/rocniky/2025', array(), BP_DIR );
-	if ( is_wp_error( $att ) ) {
-		return;
+	$att = (int) get_post_meta( $season->ID, '_bp_poradi_soubor', true );
+	if ( ! $att || ! get_attached_file( $att ) ) {
+		// Přímé uložení do médií (bez kontroly typu nahrávaného souboru, soubor je náš).
+		$up  = wp_upload_dir();
+		$dir = trailingslashit( $up['basedir'] ) . 'rocniky/2025';
+		wp_mkdir_p( $dir );
+		$dest = $dir . '/konecne-poradi-2025.xlsx';
+		if ( ! copy( $file, $dest ) ) {
+			return 'kopie se nepovedla: ' . $dest;
+		}
+		$att = wp_insert_attachment(
+			array(
+				'post_title'     => 'Konečné pořadí 2025',
+				'post_mime_type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+				'post_status'    => 'inherit',
+			),
+			$dest,
+			$season->ID
+		);
+		if ( ! $att || is_wp_error( $att ) ) {
+			return 'příloha nejde vytvořit';
+		}
+		update_post_meta( $season->ID, '_bp_poradi_soubor', $att );
+		update_post_meta( $season->ID, '_bp_poradi_stav', 'konečné' );
 	}
-	update_post_meta( $season->ID, '_bp_poradi_soubor', $att );
-	update_post_meta( $season->ID, '_bp_poradi_stav', 'konečné' );
-	bp_standings_import( 2025, $att, $season->ID );
+	$info = bp_standings_import( 2025, $att, $season->ID );
 	bp_cache_flush();
+	return wp_json_encode( $info, JSON_UNESCAPED_UNICODE );
 }
-add_action( 'bp_link_fix_run', 'bp_data_fix_standings_2025', 5 );
 
 /* Jednorázově: krátké a rychlé, proto přímo při načtení stránky (wp-cron na hostingu nemusí běžet hned). */
 add_action( 'init', function () {
-	if ( wp_installing() || get_option( 'bp_data_fix' ) === '1' || get_transient( 'bp_data_fix_lock' ) ) {
+	if ( wp_installing() || get_option( 'bp_data_fix' ) === '2' || get_transient( 'bp_data_fix_lock' ) ) {
 		return;
 	}
 	set_transient( 'bp_data_fix_lock', 1, 300 );
-	update_option( 'bp_data_fix', '1' );
-	do_action( 'bp_link_fix_run' );
+	update_option( 'bp_data_fix', '2' );
+	bp_link_fix_run();
+	update_option( 'bp_data_fix_log', bp_data_fix_standings_2025() );
 	delete_transient( 'bp_data_fix_lock' );
 }, 30 );
+
+// Dočasně: stav oprav pro kontrolu po nasazení.
+add_action( 'rest_api_init', function () {
+	register_rest_route( 'bp/v1', '/stav-oprav', array( 'methods' => 'GET', 'permission_callback' => '__return_true', 'callback' => function () {
+		$s = bp_get_season( 2025 );
+		return array( 'fix' => get_option( 'bp_data_fix' ), 'log' => get_option( 'bp_data_fix_log' ), 'att' => $s ? get_post_meta( $s->ID, '_bp_poradi_soubor', true ) : null, 'k2024' => array_map( function ( $p ) { return $p->post_name; }, get_posts( array( 'post_type' => 'bp_zavod', 'posts_per_page' => 5, 's' => 'Konopišťská desítka', 'post_status' => 'any' ) ) ) );
+	} ) );
+} );
