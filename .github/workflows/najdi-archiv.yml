@@ -11,5 +11,5 @@ jobs:
       - shell: bash {0}
         run: |
           t() { r=$(curl -s -L -m 30 -A "Mozilla/5.0" -o p.html -w '%{http_code} %{url_effective}' "$1"); ti=$(grep -o '<title>[^<]*' p.html | head -1 | cut -c8-90); n=$(grep -ci '<tr' p.html); echo "   $r | $ti | tr=$n"; }
-          for u in https://sport-base.eu/vysledky https://sport-base.eu/vysledky/ https://sport-base.eu/sitemap.xml https://sport-base.eu/robots.txt https://sport-base.eu/vysledky/2023 https://sport-base.eu/zavody https://www.sport-base.cz/ https://sport-base.eu/vysledky/2023/z-konopiste10-23 https://sport-base.eu/en/results; do echo "== $u"; t "$u"; grep -o 'href="[^"]*"' p.html | grep -iv 'css\|\.js\|png\|svg\|ico' | sort -u | head -40; done
-          head -c 3000 p.html
+          curl -s https://sport-base.eu/sitemap.xml -o sm.xml; grep -o '<loc>[^<]*' sm.xml | wc -l
+          grep -o '<loc>[^<]*' sm.xml | cut -c6- | grep -iE 'benes|konopist|novoroc|k21|k-21|javor' | sort
