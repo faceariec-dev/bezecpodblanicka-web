@@ -2,11 +2,8 @@
 // Test načtení souborů pořadí (bez WordPressu): php dev/audit/test-poradi.php soubor.xlsx …
 define( 'ABSPATH', '/' );
 function remove_accents( $s ) { return iconv( 'UTF-8', 'ASCII//TRANSLIT', $s ); }
-$src = file_get_contents( __DIR__ . '/../../plugin/bp-serial/includes/standings.php' );
-foreach ( array( 'bp_normalize', 'bp_rows_to_table', 'bp_read_xlsx' ) as $fn ) {
-	preg_match( '/function ' . $fn . '\b.*?\n}\n/s', $src, $m );
-	eval( $m[0] );
-}
+function add_action() {}
+require __DIR__ . '/../../plugin/bp-serial/includes/standings.php';
 foreach ( array_slice( $argv, 1 ) as $f ) {
 	echo "===== $f\n";
 	foreach ( bp_read_xlsx( $f ) as $sheet => $rows ) {
