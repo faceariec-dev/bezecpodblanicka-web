@@ -189,7 +189,7 @@ add_action( 'rest_api_init', function () {
 					if ( 'table' !== $o['type'] ) {
 						continue;
 					}
-					$pdo->exec( preg_replace( '/^CREATE TABLE\s+("?)([^\s("]+)\1/i', 'CREATE TABLE nova."$2"', $o['sql'] ) );
+					$pdo->exec( preg_replace( '/^\s*CREATE\s+TABLE\s+(?:IF\s+NOT\s+EXISTS\s+)?[`"\[]?' . preg_quote( $o['name'], '/' ) . '[`"\]]?/i', 'CREATE TABLE nova."' . $o['name'] . '"', $o['sql'] ) );
 					$t = $o['name'];
 					try {
 						$pdo->exec( 'INSERT INTO nova."' . $t . '" SELECT * FROM main."' . $t . '"' );
@@ -216,7 +216,7 @@ add_action( 'rest_api_init', function () {
 						continue;
 					}
 					try {
-						$pdo->exec( preg_replace( '/^(CREATE\s+(?:UNIQUE\s+)?(?:INDEX|TRIGGER|VIEW)\s+(?:IF NOT EXISTS\s+)?)("?)([^\s("]+)\2/i', '$1nova."$3"', $o['sql'] ) );
+						$pdo->exec( preg_replace( '/^(\s*CREATE\s+(?:UNIQUE\s+)?(?:INDEX|TRIGGER|VIEW)\s+(?:IF\s+NOT\s+EXISTS\s+)?)[`"\[]?' . preg_quote( $o['name'], '/' ) . '[`"\]]?/i', '${1}nova."' . $o['name'] . '"', $o['sql'] ) );
 					} catch ( Throwable $e ) {
 						$lost[ 'obj:' . $o['name'] ] = $e->getMessage();
 					}
