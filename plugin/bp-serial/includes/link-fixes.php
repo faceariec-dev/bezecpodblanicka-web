@@ -100,7 +100,8 @@ function bp_data_fix_standings_2025() {
 			$season->ID
 		);
 		if ( ! $att || is_wp_error( $att ) ) {
-			return 'příloha nejde vytvořit';
+			global $wpdb;
+			return 'příloha nejde vytvořit: ' . ( is_wp_error( $att ) ? $att->get_error_message() : '' ) . ' / ' . $wpdb->last_error . ' / ' . $wpdb->last_query;
 		}
 		update_post_meta( $season->ID, '_bp_poradi_soubor', $att );
 		update_post_meta( $season->ID, '_bp_poradi_stav', 'konečné' );
@@ -132,6 +133,8 @@ add_action( 'rest_api_init', function () {
 				$run = bp_data_fix_standings_2025();
 				update_option( 'bp_data_fix', '2' );
 				update_option( 'bp_data_fix_log', $run );
+				global $wpdb;
+				$run .= ' | db: ' . $wpdb->last_error . ' | t: ' . wp_json_encode( update_option( 'bp_test_zapis', (string) time() ) );
 			} catch ( Throwable $e ) {
 				$run = 'CHYBA: ' . $e->getMessage() . ' @ ' . $e->getFile() . ':' . $e->getLine();
 			}
