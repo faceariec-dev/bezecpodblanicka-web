@@ -8,7 +8,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: |
+      - shell: bash {0}
+        run: |
           t() { r=$(curl -s -L -m 30 -A "Mozilla/5.0" -o p.html -w '%{http_code} %{url_effective}' "$1"); ti=$(grep -o '<title>[^<]*' p.html | head -1 | cut -c8-90); n=$(grep -ci '<tr' p.html); echo "   $r | $ti | tr=$n"; }
           while read u; do
             echo "== $u"
