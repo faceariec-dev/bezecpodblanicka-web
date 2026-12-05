@@ -1,7 +1,12 @@
 name: Udaje zavodu
-on: workflow_dispatch
+on:
+  push:
+    branches: [claude/project-thread-piysgo]
+    paths: [.github/workflows/udaje.yml]
 jobs:
   u:
     runs-on: ubuntu-latest
     steps:
-      - run: curl -s "https://www.pension48.cz/bp/wp-json/bp/v1/udaje-kontrola" | python3 -c "import sys,json;d=json.load(sys.stdin);print(json.dumps(d,ensure_ascii=False,indent=0))"
+      - run: |
+          curl -s "https://www.pension48.cz/bp/wp-json/bp/v1/udaje-kontrola" > u.json; echo "VYPIS"; base64 -w0 u.json; echo; echo "KONEC"
+          curl -s -L "https://www.bezecpodblanicka.cz/kontakt" | python3 -c "import sys,re,html;s=sys.stdin.read();m=re.search(r'<main.*?</main>|<div[^>]*id=\"content\".*?<footer',s,re.S);t=re.sub(r'<[^>]+>',' ',m.group(0) if m else s);print('KONTAKT', re.sub(r'\s+',' ',html.unescape(t))[:3000])"
