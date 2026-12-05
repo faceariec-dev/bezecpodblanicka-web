@@ -1,0 +1,15 @@
+name: Hledani odkazu archive.org
+on:
+  push:
+    branches: [claude/project-thread-piysgo]
+    paths: [.github/workflows/najdi-archiv.yml]
+jobs:
+  grep:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          B=https://www.pension48.cz/bp
+          for s in $(curl -s $B/wp-sitemap.xml | grep -o '<loc>[^<]*' | cut -c6-); do curl -s "$s" | grep -o '<loc>[^<]*' | cut -c6-; done | sort -u > urls.txt
+          wc -l urls.txt
+          while read u; do curl -s "$u" | grep -o 'https\?://web\.archive\.org[^"<]*' | sed "s|^|$u  |"; done < urls.txt | sort -u | tee hits.txt
+          echo "POCET: $(wc -l < hits.txt)"
