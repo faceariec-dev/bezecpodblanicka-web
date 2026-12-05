@@ -1,0 +1,25 @@
+https://www.pension48.cz/bp/zavod/cercansky-chlum-2026/
+Čerčanský Chlum 2026 – Běžec Podblanicka
+1799 px
+H1: ČERČANSKÝ CHLUM 2026
+A: VÝSLEDKY
+A: FOTKY
+TH: Datum a start
+TH: Místo
+TH: Tratě
+TH: Propozice
+H2: VÝSLEDKY
+H2: FOTKY
+H2: ROČNÍKY TOHOTO ZÁVODU
+A: 2027
+SPAN: 2026
+A: 2025
+A: 2024
+A: 2023
+A: 2022
+A: 2021
+A: 2020
+A: 2019
+A: 2018
+A: 2017
+A: 2016
