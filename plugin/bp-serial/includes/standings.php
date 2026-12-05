@@ -201,6 +201,7 @@ function bp_rows_to_table( $rows ) {
 			continue;
 		}
 		$h = trim( preg_replace( '/\s+/', ' ', (string) ( $raw_headers[ $ci ] ?? '' ) ) );
+		$h = mb_strtoupper( mb_substr( $h, 0, 1 ) ) . mb_substr( $h, 1 ); // „počet závodů“ → „Počet závodů“
 		if ( '' === $h ) {
 			$numeric = count( array_filter( $vals, function ( $v ) {
 				return (bool) preg_match( '/^\d+\.?\*?$/', $v );
