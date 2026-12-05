@@ -8,13 +8,9 @@ jobs:
       - shell: bash {0}
         run: |
           B=https://www.pension48.cz/bp
-          curl -s -o /dev/null "$B/wp-cron.php?doing_wp_cron"; sleep 40; curl -s -o /dev/null "$B/wp-cron.php?doing_wp_cron"; sleep 30
-          for s in benesovska-desitka-2017 konopistska-desitka-2024 konopistsky-pulmaraton-2026 novorocni-konopiste-2020 zimni-beh-na-blanik-2016 beh-na-javorovou-skalu-2021; do
-            echo "== $s"; curl -s "$B/zavod/$s/?x=$RANDOM" | grep -oE 'href="https?://[^"]*(sport-base|irontime|archive|javor)[^"]*"' | sort -u
+          for s in benesovska-desitka-2017 konopistska-desitka-2024 konopistsky-pulmaraton-2026 podzimni-beh-lyzaru-2016; do
+            echo "== $s"; curl -s "$B/zavod/$s/?x=$RANDOM" | grep -oE 'href="https?://[^"]*(sport-base|irontime|archive)[^"]*"' | sort -u
           done
-          echo "== archiv celkem na strankach zavodu:"; for y in 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026; do curl -s "$B/vysledky/$y/?x=$RANDOM" | grep -c 'web.archive.org'; done | paste -sd' '
-          echo "== db"; curl -s "$B/wp-json/bp/v1/stav-db?akce=obnova&vymenit=ano" | head -c 400; echo
-          sleep 5; curl -s "$B/wp-json/bp/v1/stav-db" | head -c 400; echo
-          curl -s -m 280 "$B/wp-json/bp/v1/stav-oprav?spustit=1&poradi=1" | head -c 800; echo
-          echo "== poradi 2025"; curl -s "$B/wp-json/bp/v1/poradi?rok=2025&q=hasman" | head -c 800; echo
-          curl -s "$B/poradi/2025/?x=$RANDOM" | grep -oE '<h1[^>]*>[^<]*|Kategorie|Konečné pořadí[^<]*' | sort -u | head
+          echo "== archiv:"; for y in 2016 2017 2018 2019 2020 2021 2022 2023 2024 2025 2026; do curl -s "$B/vysledky/$y/?x=$RANDOM" | grep -c 'web.archive.org'; done | paste -sd' '
+          for y in 2016 2019 2023 2025 2026; do echo "== poradi $y: $(curl -s "$B/wp-json/bp/v1/poradi?rok=$y&q=novak" | head -c 160)"; done
+          echo "== stav-db (ma byt 404): $(curl -s -o /dev/null -w '%{http_code}' "$B/wp-json/bp/v1/stav-db")"
