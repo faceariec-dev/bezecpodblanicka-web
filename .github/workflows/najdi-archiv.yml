@@ -8,8 +8,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - run: |
-          B=https://www.pension48.cz/bp
-          for s in $(curl -s $B/wp-sitemap.xml | grep -o '<loc>[^<]*' | cut -c6-); do curl -s "$s" | grep -o '<loc>[^<]*' | cut -c6-; done | sort -u > urls.txt
-          wc -l urls.txt
-          while read u; do curl -s "$u" | grep -o 'https\?://web\.archive\.org[^"<]*' | sed "s|^|$u  |"; done < urls.txt | sort -u | tee hits.txt
-          echo "POCET: $(wc -l < hits.txt)"
+          wget -q -r -l 6 -np -nH -P site --reject '*.pdf,*.jpg,*.jpeg,*.png,*.xls,*.xlsx,*.doc,*.docx,*.zip,*.webp,*.gif,*.ics' -X /bp/wp-content,/bp/wp-json https://www.pension48.cz/bp/ || true
+          find site -type f | wc -l
+          grep -rho 'https\?://web\.archive\.org[^"< ]*' site | sort | uniq -c | sort -rn | head -50
+          echo "STRANKY:"; grep -rlc 'web\.archive\.org' site | head -80
+          echo "POCET: $(grep -rho 'https\?://web\.archive\.org[^"< ]*' site | sort -u | wc -l)"
