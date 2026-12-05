@@ -5,7 +5,7 @@ $races = bp_get_races( array( 'year' => $year ) );
 $today = bp_today();
 ?>
 <section class="wrap">
-	<div class="head"><h1>Výsledky a fotky <?php echo (int) $year; ?></h1><span class="muted small"><?php echo (int) bp_count_races( $year ); ?> závodů v ročníku</span></div>
+	<div class="head"><h1><?php echo esc_html( ( bpt_season_has_future( $year ) ? 'Termínovka a výsledky ' : 'Výsledky a fotky ' ) . $year ); ?></h1><span class="muted small"><?php echo (int) bp_count_races( $year ); ?> závodů v ročníku</span></div>
 	<?php get_template_part( 'parts/years', null, array( 'view' => 'vysledky', 'year' => $year ) ); ?>
 	<div class="tbl" style="margin-top:12px"><table>
 		<thead><tr><th class="n">#</th><th>Závod</th><th>Datum</th><th>Výsledky</th><th>Fotky</th></tr></thead>

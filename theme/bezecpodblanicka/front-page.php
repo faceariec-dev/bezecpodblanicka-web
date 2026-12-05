@@ -1,6 +1,9 @@
 <?php
 /**
- * Úvod: karta příštího závodu (přepíná se sama podle data), nadcházející a proběhlé závody.
+ * Úvod: příští závod, poslední výsledky, krátká termínovka, hledání v pořadí, jak seriál funguje.
+ *
+ * Řídí se sezónou, ne kalendářním rokem: výsledky a pořadí jsou z ročníku posledního
+ * proběhlého závodu, dokud se nový ročník nerozběhne.
  */
 
 get_header();
@@ -15,6 +18,9 @@ $hero  = $next ? bp_hero_images( $next->ID ) : array();
 if ( ! $hero ) {
 	$hero = array( bpt_img( 'hero.jpg' ) );
 }
+// Poslední proběhlé závody (bez vyhodnocení) a jejich ročník = sezóna pro výsledky.
+$last   = bp_get_races( array( 'before' => $today, 'order' => 'DESC', 'include_events' => false, 'limit' => 3 ) );
+$season = $last ? bp_race_year( $last[0]->ID ) : $year;
 // Pořadí: nejnovější ročník, který má načtený soubor.
 $p_year = 0;
 foreach ( bp_season_years() as $y ) {
@@ -77,54 +83,64 @@ foreach ( bp_season_years() as $y ) {
 		</article>
 		<div class="heroside">
 			<?php if ( $p_year ) :
-				$stav = bp_season_setting( $p_year, 'poradi_stav' );
+				$stav    = (string) bp_season_setting( $p_year, 'poradi_stav' );
+				$konecne = false !== stripos( $stav, 'konečn' );
+				$can     = bp_standings_count( $p_year ) > 0;
 				?>
-				<div class="hcard"><h2><?php echo esc_html( false !== stripos( (string) $stav, 'konečn' ) ? 'Konečné pořadí ' . $p_year : 'Průběžné pořadí ' . $p_year ); ?></h2>
-					<p><?php echo esc_html( $stav ? ucfirst( $stav ) . '.' : 'Najděte se podle jména.' ); ?></p>
-					<div class="btns" style="margin-top:10px"><a class="btn pri" href="<?php echo esc_url( bp_url( 'poradi', $p_year ) ); ?>">Najít se</a></div></div>
+				<div class="hcard"><h2><?php echo esc_html( ( $konecne ? 'Konečné pořadí ' : 'Průběžné pořadí ' ) . $p_year ); ?></h2>
+					<?php if ( $stav && ! $konecne ) : ?><p><?php echo esc_html( ucfirst( $stav ) . '.' ); ?></p><?php endif; ?>
+					<?php if ( $can ) : ?>
+						<form class="hsearch" method="get" action="<?php echo esc_url( bp_url( 'poradi', $p_year ) ); ?>" role="search">
+							<label class="screen-reader-text" for="hfind">Jméno běžce</label>
+							<input type="search" id="hfind" name="hledat" placeholder="Najděte se podle jména" minlength="2" required>
+							<button class="btn pri" type="submit">Najít</button>
+						</form>
+					<?php else : ?>
+						<div class="btns" style="margin-top:10px"><a class="btn pri" href="<?php echo esc_url( bp_url( 'poradi', $p_year ) ); ?>">Pořadí ke stažení</a></div>
+					<?php endif; ?>
+				</div>
 			<?php endif; ?>
-			<div class="hcard"><p><b>Termínovka v telefonu:</b> přidejte si kalendář závodů, změny se propíšou samy.</p>
-				<div class="btns" style="margin-top:10px"><a class="btn sec" href="<?php echo esc_url( str_replace( array( 'https://', 'http://' ), 'webcal://', bp_url( 'ical' ) ) ); ?>">Přidat do kalendáře</a></div>
-				<?php if ( count( $hero ) > 1 ) : ?><div class="dots" id="dots"></div><?php endif; ?>
-			</div>
+			<?php if ( count( $hero ) > 1 ) : ?><div class="dots" id="dots"></div><?php endif; ?>
 		</div>
 	</div>
 	<svg class="torn" viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true"><path fill="currentColor" d="M0 18 40 10 75 22 120 8 160 20 210 12 250 26 300 6 345 19 390 11 440 24 480 9 530 21 575 13 620 25 665 7 710 20 760 12 800 23 850 8 895 19 940 10 985 24 1030 12 1075 21 1120 9 1160 20 1200 12V34H0Z"/></svg>
 </div>
 
-<?php
-$upcoming = bp_get_races( array( 'from' => $today, 'limit' => 6 ) );
-if ( $upcoming ) :
-	$pdf = (int) bp_season_setting( bp_race_year( $upcoming[0]->ID ), 'terminovka_pdf', 0 );
-	?>
+<?php if ( $last ) : ?>
 <section class="wrap">
-	<div class="head"><h2>Nadcházející závody</h2>
-		<div class="chips">
-			<?php if ( $pdf && ( $pu = wp_get_attachment_url( $pdf ) ) ) : ?><a class="chip g" href="<?php echo esc_url( $pu ); ?>">Termínovka PDF</a><?php endif; ?>
-			<a class="chip g" href="<?php echo esc_url( bp_url( 'vysledky', bp_race_year( $upcoming[0]->ID ) ) ); ?>">Celá termínovka <?php echo (int) bp_race_year( $upcoming[0]->ID ); ?></a>
-			<a class="chip g" href="<?php echo esc_url( bp_url( 'ical' ) ); ?>">iCal</a>
-		</div>
-	</div>
+	<div class="head"><h2>Poslední výsledky</h2><a class="chip g" href="<?php echo esc_url( bp_url( 'vysledky', $season ) ); ?>">Všechny výsledky a fotky <?php echo (int) $season; ?></a></div>
 	<div class="tiles">
-		<?php foreach ( $upcoming as $r ) {
-			bpt_tile( $r, $next && $r->ID === $next->ID );
+		<?php foreach ( $last as $r ) {
+			bpt_result_tile( $r );
 		} ?>
 	</div>
 </section>
 <?php endif; ?>
 
 <?php
-$past = bp_get_races( array( 'year' => $year, 'before' => $today, 'order' => 'DESC', 'include_events' => false ) );
-if ( $past ) : ?>
-<section class="wrap"<?php echo $upcoming ? ' style="padding-top:0"' : ''; ?>>
-	<div class="head"><h2>Proběhlo v sezóně <?php echo (int) $year; ?></h2><a class="chip g" href="<?php echo esc_url( bp_url( 'vysledky', $year ) ); ?>">Výsledky a fotky <?php echo (int) $year; ?></a></div>
+$upcoming = bp_get_races( array( 'from' => $today, 'limit' => 6, 'exclude' => $next ? array( $next->ID ) : array() ) );
+if ( $upcoming ) :
+	$u_year = bp_race_year( $upcoming[0]->ID );
+	$pdf    = (int) bp_season_setting( $u_year, 'terminovka_pdf', 0 );
+	?>
+<section class="wrap"<?php echo $last ? ' style="padding-top:0"' : ''; ?>>
+	<div class="head"><h2>Termínovka</h2>
+		<div class="chips">
+			<a class="chip g" href="<?php echo esc_url( bp_url( 'vysledky', $u_year ) ); ?>">Celá termínovka <?php echo (int) $u_year; ?></a>
+			<?php if ( $pdf && ( $pu = wp_get_attachment_url( $pdf ) ) ) : ?><a class="chip g" href="<?php echo esc_url( $pu ); ?>">PDF</a><?php endif; ?>
+			<a class="chip g" href="<?php echo esc_url( str_replace( array( 'https://', 'http://' ), 'webcal://', bp_url( 'ical' ) ) ); ?>" title="Kalendář závodů do telefonu, změny se propíšou samy">Přidat do kalendáře</a>
+		</div>
+	</div>
 	<ol class="cal">
-		<?php foreach ( $past as $r ) : ?>
+		<?php foreach ( $upcoming as $r ) :
+			$d = bp_race_date( $r->ID );
+			$m = bp_meta( $r->ID, 'misto' );
+			?>
 			<li>
-				<span class="no"><?php echo (int) bp_race_number( $r->ID ) ?: '–'; ?></span>
-				<span class="dt"><?php echo esc_html( bp_day_name( bp_race_date( $r->ID ) ) . ' ' . bp_fmt_date( bp_race_date( $r->ID ), false ) ); ?></span>
-				<span class="nm"><a href="<?php echo esc_url( get_permalink( $r ) ); ?>"><?php echo esc_html( get_the_title( $r ) ); ?></a></span>
-				<span class="st"><?php bpt_result_chips( $r->ID ); bpt_photo_chip( $r->ID ); ?></span>
+				<span class="no"><?php echo (int) bp_race_number( $r->ID ) ?: '★'; ?></span>
+				<span class="dt"><?php echo esc_html( bp_day_name( $d ) . ' ' . bp_fmt_date( $d, bp_race_year( $r->ID ) !== $year ) ); ?></span>
+				<span class="nm"><a href="<?php echo esc_url( get_permalink( $r ) ); ?>"><?php echo esc_html( get_the_title( $r ) ); ?></a><?php if ( $m ) : ?> <span class="muted small">· <?php echo esc_html( bpt_short_place( $m ) ); ?></span><?php endif; ?><?php if ( $p = bp_meta( $r->ID, 'poznamka' ) ) : ?> <span class="alert small"><?php echo esc_html( $p ); ?></span><?php endif; ?></span>
+				<span class="st"><span class="muted small"><?php echo esc_html( bp_until( $d ) ); ?></span></span>
 			</li>
 		<?php endforeach; ?>
 	</ol>
@@ -137,7 +153,7 @@ if ( $past ) : ?>
 		<a class="btn pri" href="<?php echo esc_url( bp_url( 'pravidla' ) ); ?>">Pravidla</a></div>
 	<div class="panel"><h3 style="font-size:24px;margin-bottom:8px">Výsledky a fotky od roku <?php echo esc_html( bp_setting( 'bp_since' ) ); ?></h3>
 		<p class="muted" style="margin:0 0 12px">Každý závod každého ročníku má na jednom místě výsledky i fotogalerii.</p>
-		<div class="chips"><?php foreach ( bp_season_years() as $y ) : ?><a class="chip" href="<?php echo esc_url( bp_url( 'vysledky', $y ) ); ?>"><?php echo (int) $y; ?></a><?php endforeach; ?></div></div>
+		<div class="chips"><?php foreach ( bp_season_years() as $y ) : if ( $y > $season ) { continue; } ?><a class="chip" href="<?php echo esc_url( bp_url( 'vysledky', $y ) ); ?>"><?php echo (int) $y; ?></a><?php endforeach; ?></div></div>
 </div></section>
 <?php
 get_footer();
