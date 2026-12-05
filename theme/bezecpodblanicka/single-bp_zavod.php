@@ -32,7 +32,7 @@ if ( ! $event && ! bp_meta( $id, 'bodovany', '1' ) ) {
 $eyebrow .= $past ? ' · proběhl' : ' · ' . mb_strtolower( bp_until( $d ) );
 ?>
 <div class="racehead" style="background-image:url('<?php echo esc_url( $img ); ?>')"><div class="wrap">
-	<a href="<?php echo esc_url( $past ? bp_url( 'vysledky', $year ) : home_url( '/' ) ); ?>" class="small">← <?php echo esc_html( $past ? 'Výsledky a fotky ' . $year : 'Termínovka' ); ?></a>
+	<a href="<?php echo esc_url( bp_url( 'vysledky', $year ) ); ?>" class="small">← <?php echo esc_html( 'Závody ' . $year ); ?></a>
 	<div class="eyebrow"><?php echo esc_html( $eyebrow ); ?></div>
 	<h1><?php echo esc_html( get_the_title() . ' ' . $year ); ?></h1>
 	<?php if ( $p = bp_meta( $id, 'poznamka' ) ) : ?><div class="alert"><?php echo esc_html( $p ); ?></div><?php endif; ?>

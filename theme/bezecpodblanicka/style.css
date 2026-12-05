@@ -1,7 +1,7 @@
 /*
 Theme Name: Běžec Podblanicka
 Description: Téma webu seriálu Běžec Podblanicka. Potřebuje plugin „Běžec Podblanicka – seriál“.
-Version: 1.2.1
+Version: 1.2.2
 Requires at least: 6.4
 Requires PHP: 8.0
 Author: Běžec Podblanicka
@@ -277,3 +277,7 @@ footer.site .logo{width:84px;height:84px;background:#fff;border-radius:50%;paddi
 .contact .btn{text-transform:none;font-family:var(--body);font-size:19px}
 .people{list-style:none;margin:0;padding:0;display:grid;gap:14px}
 .people a{color:var(--green);font-weight:600}
+
+/* Upozornění „ročník teprve začne → loňské výsledky a fotky“ */
+.season-note{margin:14px 0 0;padding:12px 16px;background:#fff;border-left:4px solid var(--forest);border-radius:6px}
+.season-note a{color:var(--forest)}

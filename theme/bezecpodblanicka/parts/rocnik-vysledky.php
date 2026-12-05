@@ -1,12 +1,18 @@
 <?php
-/** Výsledky a fotky ročníku = termínovka roku s odkazy. */
+/** Závody ročníku: termínovka s odkazy na výsledky a fotky. */
 $year  = (int) $args['year'];
 $races = bp_get_races( array( 'year' => $year ) );
 $today = bp_today();
 ?>
 <section class="wrap">
-	<div class="head"><h1><?php echo esc_html( ( bpt_season_has_future( $year ) ? 'Termínovka a výsledky ' : 'Výsledky a fotky ' ) . $year ); ?></h1><span class="muted small"><?php $cnt = (int) bp_count_races( $year ); echo esc_html( $cnt . ' ' . bp_plural( $cnt, 'závod', 'závody', 'závodů' ) . ' v ročníku' ); ?></span></div>
+	<div class="head"><h1><?php echo esc_html( 'Závody ' . $year ); ?></h1><span class="muted small"><?php $cnt = (int) bp_count_races( $year ); echo esc_html( 'Termínovka, výsledky a fotky · ' . $cnt . ' ' . bp_plural( $cnt, 'závod', 'závody', 'závodů' ) ); ?></span></div>
 	<?php get_template_part( 'parts/years', null, array( 'view' => 'vysledky', 'year' => $year ) ); ?>
+	<?php
+	// Ročník ještě nezačal: fotky a výsledky jsou zatím jen loňské, tak na ně ukážeme.
+	if ( $races && bp_race_date( $races[0]->ID ) >= $today && bp_get_season( $year - 1 ) ) :
+		?>
+		<p class="season-note">Ročník <?php echo esc_html( $year ); ?> teprve začne. <a href="<?php echo esc_url( bp_url( 'vysledky', $year - 1 ) ); ?>"><strong>Výsledky a fotky <?php echo esc_html( $year - 1 ); ?>&nbsp;→</strong></a></p>
+	<?php endif; ?>
 	<div class="tbl rk" style="margin-top:12px"><table>
 		<thead><tr><th class="n">#</th><th>Závod</th><th>Datum</th><th>Výsledky</th><th>Fotky</th></tr></thead>
 		<tbody>
