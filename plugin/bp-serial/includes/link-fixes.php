@@ -2,7 +2,7 @@
 /**
  * Oprava odkazů na výsledky: časomíry SportBase a Irontime přesunuly výsledky
  * na nové adresy. Odkazy na internetový archiv (web.archive.org) na webu nechceme.
- * Spouští se jednou po aktualizaci pluginu.
+ * Spouští se jednou (při prvním načtení stránky po nasazení).
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -90,3 +90,14 @@ function bp_data_fix_standings_2025() {
 	bp_cache_flush();
 }
 add_action( 'bp_link_fix_run', 'bp_data_fix_standings_2025', 5 );
+
+/* Jednorázově: krátké a rychlé, proto přímo při načtení stránky (wp-cron na hostingu nemusí běžet hned). */
+add_action( 'init', function () {
+	if ( wp_installing() || get_option( 'bp_data_fix' ) === '1' || get_transient( 'bp_data_fix_lock' ) ) {
+		return;
+	}
+	set_transient( 'bp_data_fix_lock', 1, 300 );
+	update_option( 'bp_data_fix', '1' );
+	do_action( 'bp_link_fix_run' );
+	delete_transient( 'bp_data_fix_lock' );
+}, 30 );

@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'BP_VERSION', '1.1.2' );
+define( 'BP_VERSION', '1.1.3' );
 define( 'BP_FILE', __FILE__ );
 define( 'BP_DIR', plugin_dir_path( __FILE__ ) );
 define( 'BP_URL', plugin_dir_url( __FILE__ ) );
@@ -58,10 +58,6 @@ add_action( 'plugins_loaded', function () {
 		// Nová verze může číst soubory pořadí jinak (např. kategorie): načíst je znovu na pozadí.
 		if ( ! wp_next_scheduled( 'bp_standings_reimport_all' ) ) {
 			wp_schedule_single_event( time() + 10, 'bp_standings_reimport_all' );
-		}
-		// Opravy dat (nové adresy výsledků, doplněné pořadí).
-		if ( ! wp_next_scheduled( 'bp_link_fix_run' ) ) {
-			wp_schedule_single_event( time() + 20, 'bp_link_fix_run' );
 		}
 	}
 } );
