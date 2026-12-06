@@ -170,17 +170,71 @@ function bp_data_fix_race_texts() {
 /* Jednorázově: krátké a rychlé, proto přímo při načtení stránky (wp-cron na hostingu nemusí běžet hned). */
 add_action( 'init', function () {
 	$done = (int) get_option( 'bp_data_fix', 0 );
-	if ( wp_installing() || $done >= 3 || get_transient( 'bp_data_fix_lock' ) ) {
+	if ( wp_installing() || $done >= 4 || get_transient( 'bp_data_fix_lock' ) ) {
 		return;
 	}
 	set_transient( 'bp_data_fix_lock', 1, 300 );
-	update_option( 'bp_data_fix', '3' );
+	update_option( 'bp_data_fix', '4' );
 	if ( $done < 2 ) {
 		bp_link_fix_run();
 		update_option( 'bp_data_fix_log', bp_data_fix_standings_2025() );
 	}
-	bp_data_fix_race_texts();
+	if ( $done < 3 ) {
+		bp_data_fix_race_texts();
+	}
+	update_option( 'bp_data_fix_log4', bp_data_fix_novorocni_2027() );
 	delete_transient( 'bp_data_fix_lock' );
 }, 30 );
 
 
+
+/**
+ * Propozice Novoročního Konopiště 2027 (od Leoše, 6. 12. 2026).
+ */
+function bp_data_fix_novorocni_2027() {
+	$q = get_posts( array(
+		'post_type'      => 'bp_zavod',
+		'post_status'    => 'any',
+		'posts_per_page' => 1,
+		'meta_key'       => '_bp_datum', // phpcs:ignore WordPress.DB.SlowDBQuery
+		'meta_value'     => '2027-01-01', // phpcs:ignore WordPress.DB.SlowDBQuery
+	) );
+	if ( ! $q ) {
+		return 'závod 1. 1. 2027 nenalezen';
+	}
+	$id     = $q[0]->ID;
+	$fields = array(
+		'cas'             => '14:00',
+		'misto'           => 'Přírodní divadlo, zámecký park Konopiště',
+		'trate'           => "2,7 km, 1 okruh kolem Konopišťského rybníka, start ve 14:00\n5,4 km, 2 okruhy, start ve 14:30",
+		'kategorie_trate' => "2,7 km: děti, mládež a dospělí\n5,4 km: dospělí\nVyhlášení v 15:15",
+		'reg_online'      => 'https://sport-base.eu/competitions/novorocni-beh-2027/register',
+		'reg_misto'       => 'v den závodu od 12:30, nejpozději 30 minut před startem',
+		'startovne'       => 'dospělí 150 Kč online, 200 Kč na místě; děti a mládež 50 Kč online, 100 Kč na místě. Online přihlášky do 29. 12. 2026, platí jen se startovným zaplaceným na účet do 31. 12.',
+		'poradatel'       => 'Sportovní klub Benešov žije sportem ve spolupráci s Benešovským běžeckým klubem; informace: Zdeněk Rada, 602 347 224, info@benesov-beh.cz',
+		'reg_email'       => '',
+		'reg_telefon'     => '',
+		'poradatel_web'   => 'https://www.benesov-beh.cz',
+		'poznamka'        => 'Pozor, tombola!',
+	);
+	foreach ( $fields as $k => $v ) {
+		update_post_meta( $id, '_bp_' . $k, $v );
+	}
+	$file = BP_DIR . 'data/propozice-novorocni-konopiste-2027.jpg';
+	if ( file_exists( $file ) ) {
+		$up  = wp_upload_dir();
+		$dir = trailingslashit( $up['basedir'] ) . 'zavody/2027';
+		wp_mkdir_p( $dir );
+		$dest = $dir . '/propozice-novorocni-konopiste-2027.jpg';
+		if ( copy( $file, $dest ) ) {
+			$att = wp_insert_attachment( array( 'post_title' => 'Propozice Novoroční Konopiště 2027', 'post_mime_type' => 'image/jpeg', 'post_status' => 'inherit' ), $dest, $id );
+			if ( $att && ! is_wp_error( $att ) ) {
+				update_post_meta( $id, '_bp_propozice_soubor', $att );
+			}
+		}
+	}
+	if ( function_exists( 'bp_cache_flush' ) ) {
+		bp_cache_flush();
+	}
+	return 'ok ' . $id;
+}

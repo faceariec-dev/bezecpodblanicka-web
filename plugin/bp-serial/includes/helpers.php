@@ -293,7 +293,7 @@ function bp_results_links( $post_id ) {
 
 function bp_ext_label( $url, $fallback = 'Web' ) {
 	$ext = strtolower( pathinfo( (string) wp_parse_url( $url, PHP_URL_PATH ), PATHINFO_EXTENSION ) );
-	$map = array( 'pdf' => 'PDF', 'xls' => 'XLS', 'xlsx' => 'XLS', 'doc' => 'DOC', 'docx' => 'DOC', 'csv' => 'CSV', 'htm' => $fallback, 'html' => $fallback );
+	$map = array( 'pdf' => 'PDF', 'xls' => 'XLS', 'xlsx' => 'XLS', 'doc' => 'DOC', 'docx' => 'DOC', 'csv' => 'CSV', 'jpg' => 'JPG', 'jpeg' => 'JPG', 'png' => 'PNG', 'htm' => $fallback, 'html' => $fallback );
 	return $map[ $ext ] ?? $fallback;
 }
 
