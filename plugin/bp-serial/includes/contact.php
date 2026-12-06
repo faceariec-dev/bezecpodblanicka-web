@@ -1,31 +1,45 @@
 <?php
 /**
- * Kontaktní formulář: [bp_kontakt]
- * Ochrana proti spamu bez cizí služby: skryté pole a minimální doba vyplnění.
+ * Kontakt: [bp_kontakt] ukazuje centrální e-mail a organizátory (Nastavení → Běžec Podblanicka).
+ * Zpracování starého formuláře zůstává kvůli zpětné kompatibilitě, formulář se už nezobrazuje.
  */
 
 defined( 'ABSPATH' ) || exit;
 
 add_shortcode( 'bp_kontakt', function () {
-	$state = isset( $_GET['odeslano'] ) ? sanitize_key( $_GET['odeslano'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+	$mail = bp_contact_email();
 	ob_start();
-	if ( 'ano' === $state ) {
-		echo '<p class="bp-ok" role="status">Děkujeme, zpráva je odeslaná. Odpovíme e-mailem.</p>';
-	} elseif ( 'chyba' === $state ) {
-		echo '<p class="bp-err" role="alert">Zprávu se nepodařilo odeslat. Zkuste to prosím znovu, nebo napište na ' . esc_html( bp_contact_email() ) . '.</p>';
-	}
 	?>
-	<form class="panel bp-form" method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
-		<input type="hidden" name="action" value="bp_kontakt">
-		<input type="hidden" name="t" value="<?php echo esc_attr( time() ); ?>">
-		<input type="hidden" name="back" value="<?php echo esc_url( get_permalink() ); ?>">
-		<?php wp_nonce_field( 'bp_kontakt', 'bp_kontakt_nonce' ); ?>
-		<div class="bp-hp" aria-hidden="true"><label>Web <input type="text" name="web" tabindex="-1" autocomplete="off"></label></div>
-		<label for="c-name">Jméno<input type="text" id="c-name" name="jmeno" required maxlength="100" autocomplete="name"></label>
-		<label for="c-mail">E-mail<input type="email" id="c-mail" name="email" required maxlength="200" autocomplete="email"></label>
-		<label for="c-text">Zpráva<textarea id="c-text" name="zprava" rows="5" required maxlength="5000"></textarea></label>
-		<div class="btns"><button class="btn dk" type="submit">Odeslat</button></div>
-	</form>
+	<div class="contact">
+		<div class="panel contact-main">
+			<h2>Napište nám</h2>
+			<p>Dotazy k seriálu, pořadí a výsledkům posílejte na centrální e-mail:</p>
+			<p><a class="btn pri" href="mailto:<?php echo esc_attr( $mail ); ?>"><?php echo esc_html( $mail ); ?></a></p>
+		</div>
+		<?php
+		$rows = array_filter( array_map( 'trim', preg_split( '/\R/', (string) bp_setting( 'bp_organizatori' ) ) ) );
+		if ( $rows ) :
+			?>
+			<div class="panel">
+				<h2>Organizátoři seriálu</h2>
+				<ul class="people">
+				<?php
+				foreach ( $rows as $row ) {
+					$c = array_map( 'trim', explode( '|', $row ) );
+					echo '<li><b>' . esc_html( $c[0] ) . '</b>' . ( ! empty( $c[3] ) ? ' <span class="muted">· ' . esc_html( $c[3] ) . '</span>' : '' );
+					if ( ! empty( $c[1] ) ) {
+						echo '<br><a href="mailto:' . esc_attr( $c[1] ) . '">' . esc_html( $c[1] ) . '</a>';
+					}
+					if ( ! empty( $c[2] ) ) {
+						echo '<br><a href="tel:' . esc_attr( preg_replace( '/[^\d+]/', '', $c[2] ) ) . '">' . esc_html( $c[2] ) . '</a>';
+					}
+					echo '</li>';
+				}
+				?>
+				</ul>
+			</div>
+		<?php endif; ?>
+	</div>
 	<?php
 	return ob_get_clean();
 } );

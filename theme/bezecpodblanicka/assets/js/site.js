@@ -104,16 +104,16 @@
 		var input = form.querySelector('input'), out = document.getElementById('results'), year = form.dataset.standings, t, last = '';
 		function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 		function render(r) {
-			if (!r.rows.length) { out.innerHTML = '<p class="muted">Nikoho takového jsme nenašli. Zkuste jen příjmení, bez diakritiky to funguje taky.</p>'; return; }
-			var h = '<div class="tbl"><table><thead><tr>' + r.headers.map(function (x) { return '<th>' + esc(x) + '</th>'; }).join('') + '</tr></thead><tbody>';
+			if (!r.rows.length) { out.innerHTML = '<p class="muted">Nikoho takového jsme nenašli. Zkuste zadat jen příjmení, diakritiku psát nemusíte.</p>'; return; }
+			var h = '<div class="tbl stack"><table><thead><tr>' + r.headers.map(function (x) { return '<th>' + esc(x) + '</th>'; }).join('') + '</tr></thead><tbody>';
 			r.rows.forEach(function (row) {
 				h += '<tr>' + r.headers.map(function (x) {
 					var v = row[x] == null ? '' : row[x];
-					return '<td' + (v !== '' && /^[\d\s.,]+$/.test(v) ? ' class="n"' : '') + '>' + esc(v) + '</td>';
+					return '<td data-l="' + esc(x) + '"' + (v !== '' && /^[\d\s.,]+$/.test(v) ? ' class="n"' : '') + '>' + esc(v) + '</td>';
 				}).join('') + '</tr>';
 			});
 			h += '</tbody></table></div>';
-			if (r.total > r.rows.length) { h += '<p class="muted small">Zobrazeno prvních ' + r.rows.length + ' shod, upřesněte hledání.</p>'; }
+			if (r.total > r.rows.length) { h += '<p class="muted small">Zobrazeno prvních ' + r.rows.length + ' shod. Upřesněte hledání.</p>'; }
 			out.innerHTML = h;
 		}
 		function search() {

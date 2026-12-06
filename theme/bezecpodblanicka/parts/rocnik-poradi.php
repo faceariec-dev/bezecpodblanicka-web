@@ -25,7 +25,7 @@ if ( ! in_array( $year, $years, true ) ) {
 	} ?>
 	<div class="panel" style="display:grid;gap:12px;margin-top:12px">
 		<?php if ( $total ) : ?>
-			<p class="muted small" style="margin:0"><?php echo esc_html( ( $stav ? ucfirst( $stav ) . '. ' : '' ) . 'V pořadí je ' . $total . ' ' . bp_plural( $total, 'běžec', 'běžci', 'běžců' ) . '. Najděte se podle jména, celé pořadí si můžete stáhnout.' ); ?></p>
+			<p class="muted small" style="margin:0"><?php echo esc_html( ( $stav ? ucfirst( $stav ) . '. ' : '' ) . 'V pořadí je ' . number_format_i18n( $total ) . ' ' . bp_plural( $total, 'běžec', 'běžci', 'běžců' ) . '. Najděte se podle jména, celé pořadí si můžete stáhnout.' ); ?></p>
 			<form class="search" method="get" action="<?php echo esc_url( bp_url( 'poradi', $year ) ); ?>" role="search" data-standings="<?php echo (int) $year; ?>">
 				<label for="find">Najít běžce<input type="search" id="find" name="hledat" value="<?php echo esc_attr( $q ); ?>" placeholder="Příjmení, jméno nebo oddíl" autocomplete="off" minlength="2"></label>
 				<button class="btn dk" type="submit">Hledat</button>

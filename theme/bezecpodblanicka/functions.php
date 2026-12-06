@@ -6,7 +6,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'BPT_VERSION', '1.1.0' );
+define( 'BPT_VERSION', '1.2.2' );
 
 add_action( 'after_setup_theme', function () {
 	add_theme_support( 'title-tag' );
@@ -51,12 +51,10 @@ function bpt_default_menu() {
 		return;
 	}
 	$cur      = bp_current_year();
-	$on_year  = is_singular( 'bp_rocnik' ) ? (int) get_post_field( 'post_name', get_queried_object_id() ) : 0;
-	$terminy  = is_singular( 'bp_rocnik' ) && 'vysledky' === bp_current_view() && $on_year === $cur && bpt_season_has_future( $cur );
+	// Jedna položka „Závody“: termínovka ročníku, u proběhlých závodů rovnou výsledky a fotky.
 	$items = array(
-		array( 'Termínovka', bpt_season_has_future( $cur ) ? bp_url( 'vysledky', $cur ) : home_url( '/' ), $terminy || is_singular( 'bp_zavod' ) && ! bp_is_past( get_queried_object_id() ) ),
+		array( 'Závody', bp_url( 'vysledky', $cur ), ( is_singular( 'bp_rocnik' ) && 'vysledky' === bp_current_view() ) || is_singular( 'bp_zavod' ) ),
 		array( 'Pořadí', bp_url( 'poradi' ), is_singular( 'bp_rocnik' ) && 'poradi' === bp_current_view() ),
-		array( 'Výsledky a foto', bp_url( 'vysledky' ), ( is_singular( 'bp_rocnik' ) && 'vysledky' === bp_current_view() && ! $terminy ) || ( is_singular( 'bp_zavod' ) && bp_is_past( get_queried_object_id() ) ) ),
 		array( 'Pravidla', bp_url( 'pravidla' ), is_singular( 'bp_rocnik' ) && 'pravidla' === bp_current_view() ),
 		array( 'Kontakt', bp_url( 'kontakt' ), is_page( 'kontakt' ) ),
 	);
@@ -75,7 +73,7 @@ function bpt_season_has_future( $year ) {
 /** Titulek stránek ročníku. */
 add_filter( 'document_title_parts', function ( $parts ) {
 	if ( bpt_plugin_ok() && is_singular( 'bp_rocnik' ) ) {
-		$names          = array( 'vysledky' => bpt_season_has_future( (int) get_the_title() ) ? 'Termínovka a výsledky' : 'Výsledky a fotky', 'poradi' => 'Průběžné pořadí', 'pravidla' => 'Pravidla' );
+		$names          = array( 'vysledky' => 'Závody: termínovka, výsledky a fotky', 'poradi' => 'Průběžné pořadí', 'pravidla' => 'Pravidla' );
 		$parts['title'] = $names[ bp_current_view() ] . ' ' . get_the_title();
 	}
 	if ( bpt_plugin_ok() && is_singular( 'bp_zavod' ) ) {
@@ -183,10 +181,10 @@ function bpt_photo_chip( $id ) {
 /** Tabulka výsledků hledání (stejné HTML vykresluje i JS). */
 function bpt_standings_table( $res, $q ) {
 	if ( ! $res['rows'] ) {
-		echo '<p class="muted">Nikoho takového jsme nenašli. Zkuste jen příjmení, bez diakritiky to funguje taky.</p>';
+		echo '<p class="muted">Nikoho takového jsme nenašli. Zkuste zadat jen příjmení, diakritiku psát nemusíte.</p>';
 		return;
 	}
-	echo '<div class="tbl"><table><thead><tr>';
+	echo '<div class="tbl stack"><table><thead><tr>';
 	foreach ( $res['headers'] as $h ) {
 		echo '<th>' . esc_html( $h ) . '</th>';
 	}
@@ -195,12 +193,39 @@ function bpt_standings_table( $res, $q ) {
 		echo '<tr>';
 		foreach ( $res['headers'] as $h ) {
 			$v = $row[ $h ] ?? '';
-			echo '<td' . ( is_numeric( str_replace( array( ',', '.' ), '', $v ) ) && '' !== $v ? ' class="n"' : '' ) . '>' . esc_html( $v ) . '</td>';
+			echo '<td data-l="' . esc_attr( $h ) . '"' . ( is_numeric( str_replace( array( ',', '.' ), '', $v ) ) && '' !== $v ? ' class="n"' : '' ) . '>' . esc_html( $v ) . '</td>';
 		}
 		echo '</tr>';
 	}
 	echo '</tbody></table></div>';
 	if ( $res['total'] > count( $res['rows'] ) ) {
-		echo '<p class="muted small">Zobrazeno prvních ' . count( $res['rows'] ) . ' shod, upřesněte hledání.</p>';
+		echo '<p class="muted small">Zobrazeno prvních ' . count( $res['rows'] ) . ' shod. Upřesněte hledání.</p>';
 	}
 }
+
+/**
+ * Česká typografie v textu stránky: nezlomitelná mezera za jednopísmennými
+ * předložkami a spojkami (v, k, s, z, o, u, a, i), v datech („1. 1. 2027“)
+ * a mezi číslem a jednotkou („10 km“); spojovník s mezerami se mění na pomlčku. Mění jen text mezi značkami, ne atributy,
+ * skripty ani styly. Běží uvnitř cache stránek, takže se počítá jen jednou.
+ */
+function bpt_cz_typo( $html ) {
+	$parts = preg_split( '#(<script\b.*?</script>|<style\b.*?</style>|<textarea\b.*?</textarea>|<pre\b.*?</pre>|<[^>]+>)#is', $html, -1, PREG_SPLIT_DELIM_CAPTURE );
+	foreach ( $parts as $i => $p ) {
+		if ( '' === $p || '<' === $p[0] ) {
+			continue;
+		}
+		$p = preg_replace( '/(?<=^|[\s(„>])([vkszouaiVKSZOUAI]) (?=\S)/u', '$1&nbsp;', $p );
+		$p = str_replace( ' - ', '&nbsp;– ', $p );
+		$p = preg_replace( '/(?<=\d\.) (?=\d)/u', '&nbsp;', $p );
+		$p = preg_replace( '/(?<=\d) (?=(km|m|let|Kč|min|h|%|x)\b)/u', '&nbsp;', $p );
+		$parts[ $i ] = $p;
+	}
+	return implode( '', $parts );
+}
+add_action( 'template_redirect', function () {
+	if ( is_feed() || is_admin() ) {
+		return;
+	}
+	ob_start( 'bpt_cz_typo' );
+}, 20 );
