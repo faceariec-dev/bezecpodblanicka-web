@@ -170,11 +170,11 @@ function bp_data_fix_race_texts() {
 /* Jednorázově: krátké a rychlé, proto přímo při načtení stránky (wp-cron na hostingu nemusí běžet hned). */
 add_action( 'init', function () {
 	$done = (int) get_option( 'bp_data_fix', 0 );
-	if ( wp_installing() || $done >= 4 || get_transient( 'bp_data_fix_lock' ) ) {
+	if ( wp_installing() || $done >= 5 || get_transient( 'bp_data_fix_lock' ) ) {
 		return;
 	}
 	set_transient( 'bp_data_fix_lock', 1, 300 );
-	update_option( 'bp_data_fix', '4' );
+	update_option( 'bp_data_fix', '5' );
 	if ( $done < 2 ) {
 		bp_link_fix_run();
 		update_option( 'bp_data_fix_log', bp_data_fix_standings_2025() );
@@ -182,7 +182,10 @@ add_action( 'init', function () {
 	if ( $done < 3 ) {
 		bp_data_fix_race_texts();
 	}
-	update_option( 'bp_data_fix_log4', bp_data_fix_novorocni_2027() );
+	if ( $done < 4 ) {
+		update_option( 'bp_data_fix_log4', bp_data_fix_novorocni_2027() );
+	}
+	update_option( 'bp_data_fix_log5', bp_data_fix_pulmaraton_2027() );
 	delete_transient( 'bp_data_fix_lock' );
 }, 30 );
 
@@ -233,6 +236,64 @@ function bp_data_fix_novorocni_2027() {
 			}
 		}
 	}
+	if ( function_exists( 'bp_cache_flush' ) ) {
+		bp_cache_flush();
+	}
+	return 'ok ' . $id;
+}
+
+/** Uloží propozice (soubor z data/) k závodu jako přílohu. */
+function bp_data_fix_attach_propozice( $id, $name, $title, $mime ) {
+	$file = BP_DIR . 'data/' . $name;
+	if ( ! file_exists( $file ) ) {
+		return;
+	}
+	$up  = wp_upload_dir();
+	$dir = trailingslashit( $up['basedir'] ) . 'zavody/2027';
+	wp_mkdir_p( $dir );
+	$dest = $dir . '/' . $name;
+	if ( copy( $file, $dest ) ) {
+		$att = wp_insert_attachment( array( 'post_title' => $title, 'post_mime_type' => $mime, 'post_status' => 'inherit' ), $dest, $id );
+		if ( $att && ! is_wp_error( $att ) ) {
+			update_post_meta( $id, '_bp_propozice_soubor', $att );
+		}
+	}
+}
+
+/**
+ * Propozice Konopišťského půlmaratonu 2027 (od Leoše, 23. 12. 2026).
+ */
+function bp_data_fix_pulmaraton_2027() {
+	$q = get_posts( array(
+		'post_type'      => 'bp_zavod',
+		'post_status'    => 'any',
+		'posts_per_page' => 1,
+		'meta_key'       => '_bp_datum', // phpcs:ignore WordPress.DB.SlowDBQuery
+		'meta_value'     => '2027-03-13', // phpcs:ignore WordPress.DB.SlowDBQuery
+	) );
+	if ( ! $q ) {
+		return 'závod 13. 3. 2027 nenalezen';
+	}
+	$id     = $q[0]->ID;
+	$fields = array(
+		'cas'             => '10:00',
+		'misto'           => 'Přírodní divadlo, zámecký park Konopiště',
+		'mapy_url'        => 'https://mapy.cz/zakladni?dim=640f548c3fc57cfbc26c4ad5&x=14.6357082&y=49.7708311&z=15',
+		'trate'           => "K21: 21,1 km, jeden okruh (Konopišťský park, rybník, Chlum, Kožlí, Chvojen), start v 10:00\nŠtafety 3 × 7 km na trati K21, start v 10:00\nHOBBY běh K7: 7 km, jeden okruh kolem rybníka, start v 10:15\nPovrch: lesní cesty 75 %, asfalt 25 %",
+		'kategorie_trate' => "Do seriálu Běžec Podblanicka se počítá jen K21.\nK21: kategorie A–I podle věku (muži 16–39, 40–49, 50–59, 60–69, 70+; ženy 16–34, 35–44, 45–54, 55+)\nK7: muži a ženy bez rozdílu věku\nŠtafety: muži a ženy bez rozdílu věku\nBěžci K21 s očekávaným časem 2:30–3:00 h startují už v 9:30, trať se zavírá ve 12:30.\nVyhlášení výsledků 12:30–13:00",
+		'reg_online'      => 'https://sport-base.eu/competitions/konopistsky-pulmaraton-2027/register',
+		'reg_misto'       => 'vyzvednutí startovního balíčku nejpozději 30 minut před startem (do 9:30, u K7 do 9:45)',
+		'reg_email'       => '',
+		'reg_telefon'     => '',
+		'startovne'       => 'K21 / K7 / štafeta: do 31. 12. 2026 400 / 300 / 850 Kč; od 1. 1. do 26. 2. 2027 450 / 350 / 900 Kč; do 12. 3. 2027 550 / 400 / 1 000 Kč; v den závodu 700 / 450 / 1 100 Kč. Online přihláška platí jen se startovným zaplaceným na účet do 12. 3.',
+		'poradatel'       => 'Sportovní klub Benešov žije sportem ve spolupráci s Benešovským běžeckým klubem; informace: 602 347 224, info@benesov-beh.cz',
+		'poradatel_web'   => 'https://www.benesov-beh.cz',
+		'poznamka'        => 'Medaile pro všechny, kdo doběhnou. Parkování zdarma na centrálním parkovišti v Konopišti.',
+	);
+	foreach ( $fields as $k => $v ) {
+		update_post_meta( $id, '_bp_' . $k, $v );
+	}
+	bp_data_fix_attach_propozice( $id, 'propozice-konopistsky-pulmaraton-2027.pdf', 'Propozice Konopišťský půlmaraton 2027', 'application/pdf' );
 	if ( function_exists( 'bp_cache_flush' ) ) {
 		bp_cache_flush();
 	}
