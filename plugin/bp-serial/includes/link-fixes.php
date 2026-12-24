@@ -33,6 +33,14 @@ function bp_link_fix_map() {
 		'podzimni-beh-lyzaru-2016'    => 'https://irontime.cz/vysledky215/',
 		'vlasimska-desitka-2016'      => 'https://irontime.cz/vysledky134/',
 		'zimni-beh-na-blanik-2016'    => 'https://irontime.cz/vysledky118/',
+		// Odkazy poslal Leoš 24. 12. 2026.
+		'zimni-beh-na-blanik-2017'    => 'https://irontime.cz/vysledky211/',
+		'vlasimska-desitka-2017'      => 'https://irontime.cz/vysledky237/',
+		'velisskej-prespolnak-2017'   => 'https://irontime.cz/vysledky1157/',
+		'podzimni-beh-lyzaru-2017'    => 'https://irontime.cz/vysledky1189/',
+		'zimni-beh-na-blanik-2018'    => 'https://irontime.cz/vysledky1197/',
+		'zrucsky-majovy-beh-2018'     => 'https://irontime.cz/vysledky1242/',
+		'velisskej-prespolnak-2018'   => 'https://irontime.cz/vysledky1267/',
 	);
 }
 
@@ -170,11 +178,11 @@ function bp_data_fix_race_texts() {
 /* Jednorázově: krátké a rychlé, proto přímo při načtení stránky (wp-cron na hostingu nemusí běžet hned). */
 add_action( 'init', function () {
 	$done = (int) get_option( 'bp_data_fix', 0 );
-	if ( wp_installing() || $done >= 5 || get_transient( 'bp_data_fix_lock' ) ) {
+	if ( wp_installing() || $done >= 6 || get_transient( 'bp_data_fix_lock' ) ) {
 		return;
 	}
 	set_transient( 'bp_data_fix_lock', 1, 300 );
-	update_option( 'bp_data_fix', '5' );
+	update_option( 'bp_data_fix', '6' );
 	if ( $done < 2 ) {
 		bp_link_fix_run();
 		update_option( 'bp_data_fix_log', bp_data_fix_standings_2025() );
@@ -185,7 +193,10 @@ add_action( 'init', function () {
 	if ( $done < 4 ) {
 		update_option( 'bp_data_fix_log4', bp_data_fix_novorocni_2027() );
 	}
-	update_option( 'bp_data_fix_log5', bp_data_fix_pulmaraton_2027() );
+	if ( $done < 5 ) {
+		update_option( 'bp_data_fix_log5', bp_data_fix_pulmaraton_2027() );
+	}
+	bp_link_fix_run();
 	delete_transient( 'bp_data_fix_lock' );
 }, 30 );
 
