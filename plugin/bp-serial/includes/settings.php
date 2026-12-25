@@ -14,7 +14,7 @@ function bp_settings_defaults() {
 		'bp_since'         => array( 'Seriál běží od roku', 'number', '2016', '' ),
 		'bp_sponzori_misto' => array( 'Kde ukazovat loga sponzorů', 'select', 'hlavicka', 'Loga se spravují v menu Sponzoři.', array( 'hlavicka' => 'Úzký pásek pod hlavičkou', 'paticka' => 'Pruh nad patičkou', 'obe' => 'Obojí' ) ),
 		'bp_sponzori_nadpis' => array( 'Nadpis u log sponzorů', 'text', 'Partneři seriálu', '' ),
-		'bp_sponzori_demo'   => array( 'Ukázková loga', 'checkbox', '1', 'Dokud nezadáte žádného sponzora, ukazovat smyšlená ukázková loga. Po přidání prvního sponzora zmizí sama.' ),
+		'bp_sponzori_demo'   => array( 'Ukázková loga', 'checkbox', '0', 'Dokud nezadáte žádného sponzora, ukazovat smyšlená ukázková loga. Po přidání prvního sponzora zmizí sama.' ),
 	);
 }
 
