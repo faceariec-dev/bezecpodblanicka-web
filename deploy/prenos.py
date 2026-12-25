@@ -43,6 +43,13 @@ def imp(body):
     raise SystemExit('Import neodpovídá')
 
 
+# Skutečná adresa nového webu (s www nebo bez) a kontrola, že je to opravdu nový web.
+info = json.loads(get(CIL + '/wp-json/'))
+if '/bp/v1/prenos/import' not in info.get('routes', {}):
+    raise SystemExit(f'{CIL} není nový web (chybí přenos), možná ještě neplatí DNS. Odpověděl: {info.get("home")}')
+CIL = info['home'].rstrip('/')
+print('Cíl:', CIL, flush=True)
+
 prehled = export(co='prehled')
 puvodni = prehled['home'].rstrip('/')
 print('Zdroj:', puvodni, prehled['tabulky'])
