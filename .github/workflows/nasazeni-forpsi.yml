@@ -10,8 +10,8 @@ name: Nasazení na Forpsi (ostrý web)
 #               pořadí, fotky, nastavení). Nejdřív musí proběhnout krok „web“
 #               a instalace WordPressu v prohlížeči (název webu, správce, heslo).
 #
-# Potřebné secrets: PROD_FTP_SERVER, PROD_FTP_USERNAME, PROD_FTP_PASSWORD,
-#                   PROD_DB_NAME, PROD_DB_USER, PROD_DB_PASSWORD, PROD_DB_HOST
+# Potřebné secrets: FTP_SERVER, FTP_USERNAME, FTP_PASSWORD,
+#                   DB_NAME, DB_USER, DB_PASSWORD, DB_HOST
 
 on:
   workflow_dispatch:
@@ -44,22 +44,22 @@ jobs:
 
       - name: Kontrola přístupů
         env:
-          A: ${{ secrets.PROD_FTP_SERVER }}
-          B: ${{ secrets.PROD_FTP_USERNAME }}
-          C: ${{ secrets.PROD_FTP_PASSWORD }}
-          D: ${{ secrets.PROD_DB_NAME }}
-          E: ${{ secrets.PROD_DB_USER }}
-          F: ${{ secrets.PROD_DB_PASSWORD }}
-          G: ${{ secrets.PROD_DB_HOST }}
+          A: ${{ secrets.FTP_SERVER }}
+          B: ${{ secrets.FTP_USERNAME }}
+          C: ${{ secrets.FTP_PASSWORD }}
+          D: ${{ secrets.DB_NAME }}
+          E: ${{ secrets.DB_USER }}
+          F: ${{ secrets.DB_PASSWORD }}
+          G: ${{ secrets.DB_HOST }}
         run: |
-          for v in A B C D E F G; do [ -n "${!v}" ] || { echo "::error::Chybí některý ze secrets PROD_FTP_* / PROD_DB_*"; exit 1; }; done
+          for v in A B C D E F G; do [ -n "${!v}" ] || { echo "::error::Chybí některý ze secrets FTP_* / DB_*"; exit 1; }; done
 
       - name: Sestavit WordPress
         env:
-          DB_NAME: ${{ secrets.PROD_DB_NAME }}
-          DB_USER: ${{ secrets.PROD_DB_USER }}
-          DB_PASSWORD: ${{ secrets.PROD_DB_PASSWORD }}
-          DB_HOST: ${{ secrets.PROD_DB_HOST }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          DB_USER: ${{ secrets.DB_USER }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_HOST: ${{ secrets.DB_HOST }}
         run: |
           curl -sfL -o wp.zip https://cs.wordpress.org/latest-cs_CZ.zip
           unzip -q wp.zip
@@ -88,9 +88,9 @@ jobs:
 
       - name: Nahrát přes FTP do /www
         env:
-          FTP_SERVER: ${{ secrets.PROD_FTP_SERVER }}
-          FTP_USER: ${{ secrets.PROD_FTP_USERNAME }}
-          FTP_PASS: ${{ secrets.PROD_FTP_PASSWORD }}
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USER: ${{ secrets.FTP_USERNAME }}
+          FTP_PASS: ${{ secrets.FTP_PASSWORD }}
         run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y lftp >/dev/null
           LFTP="set ftp:ssl-allow yes; set ssl:verify-certificate no; set net:max-retries 5; set net:timeout 60; open -u \"$FTP_USER\",\"$FTP_PASS\" \"$FTP_SERVER\""
@@ -125,7 +125,7 @@ jobs:
 
       - name: Přenést obsah a stáhnout fotky
         env:
-          DB_PASSWORD: ${{ secrets.PROD_DB_PASSWORD }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           ZDROJ: ${{ inputs.zdroj }}
           ADRESA: ${{ inputs.adresa }}
         run: |
@@ -134,9 +134,9 @@ jobs:
 
       - name: Nahrát fotky přes FTP
         env:
-          FTP_SERVER: ${{ secrets.PROD_FTP_SERVER }}
-          FTP_USER: ${{ secrets.PROD_FTP_USERNAME }}
-          FTP_PASS: ${{ secrets.PROD_FTP_PASSWORD }}
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USER: ${{ secrets.FTP_USERNAME }}
+          FTP_PASS: ${{ secrets.FTP_PASSWORD }}
         run: |
           sudo apt-get -qq update && sudo apt-get -qq install -y lftp >/dev/null
           lftp -c "set ftp:ssl-allow yes; set ssl:verify-certificate no; set net:max-retries 5; set net:timeout 60; open -u \"$FTP_USER\",\"$FTP_PASS\" \"$FTP_SERVER\"; \
