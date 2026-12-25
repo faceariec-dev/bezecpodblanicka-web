@@ -1,0 +1,144 @@
+name: Nasazení na Forpsi (ostrý web)
+
+# Ostrý web Běžec Podblanicka na hostingu Forpsi, složka /www/ (WordPress + MySQL).
+# Spouští se jen ručně (Actions → Nasazení na Forpsi → Run workflow).
+#
+# krok „web“:   sestaví WordPress v češtině s tématem a pluginem a nahraje ho přes FTP.
+#               wp-config.php s přístupem k databázi se nahraje jen poprvé.
+#               Fotky (wp-content/uploads) se nikdy nepřepisují ani nemažou.
+# krok „data“:  jednorázově přenese obsah z testovacího webu (závody, výsledky,
+#               pořadí, fotky, nastavení). Nejdřív musí proběhnout krok „web“
+#               a instalace WordPressu v prohlížeči (název webu, správce, heslo).
+#
+# Potřebné secrets: PROD_FTP_SERVER, PROD_FTP_USERNAME, PROD_FTP_PASSWORD,
+#                   PROD_DB_NAME, PROD_DB_USER, PROD_DB_PASSWORD, PROD_DB_HOST
+
+on:
+  workflow_dispatch:
+    inputs:
+      krok:
+        description: Co udělat
+        type: choice
+        options: [web, data]
+        default: web
+      adresa:
+        description: Adresa ostrého webu (jen pro krok data), např. https://bezecpodblanicka.cz nebo dočasná adresa od Forpsi
+        required: false
+      zdroj:
+        description: Adresa testovacího webu, ze kterého se data přenášejí
+        default: https://www.pension48.cz/bp
+
+concurrency:
+  group: forpsi
+  cancel-in-progress: false
+
+env:
+  FTP_DIR: /www
+
+jobs:
+  web:
+    if: inputs.krok == 'web'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Kontrola přístupů
+        env:
+          A: ${{ secrets.PROD_FTP_SERVER }}
+          B: ${{ secrets.PROD_FTP_USERNAME }}
+          C: ${{ secrets.PROD_FTP_PASSWORD }}
+          D: ${{ secrets.PROD_DB_NAME }}
+          E: ${{ secrets.PROD_DB_USER }}
+          F: ${{ secrets.PROD_DB_PASSWORD }}
+          G: ${{ secrets.PROD_DB_HOST }}
+        run: |
+          for v in A B C D E F G; do [ -n "${!v}" ] || { echo "::error::Chybí některý ze secrets PROD_FTP_* / PROD_DB_*"; exit 1; }; done
+
+      - name: Sestavit WordPress
+        env:
+          DB_NAME: ${{ secrets.PROD_DB_NAME }}
+          DB_USER: ${{ secrets.PROD_DB_USER }}
+          DB_PASSWORD: ${{ secrets.PROD_DB_PASSWORD }}
+          DB_HOST: ${{ secrets.PROD_DB_HOST }}
+        run: |
+          curl -sfL -o wp.zip https://cs.wordpress.org/latest-cs_CZ.zip
+          unzip -q wp.zip
+          rm -rf wordpress/wp-content/plugins/akismet wordpress/wp-content/plugins/hello.php
+          rm -f wordpress/wp-config-sample.php wordpress/readme.html wordpress/license.txt
+          mkdir -p wordpress/wp-content/mu-plugins
+          cp -r plugin/bp-serial wordpress/wp-content/plugins/
+          cp -r theme/bezecpodblanicka wordpress/wp-content/themes/
+          cp deploy/bp-setup-ostry.php wordpress/wp-content/mu-plugins/
+          cp deploy/htaccess-ostry wordpress/.htaccess
+          # wp-config.php z přístupů (do repozitáře se neukládá)
+          php -r '
+            $e = fn($n) => var_export((string) getenv($n), true);
+            $k = "";
+            foreach (["AUTH_KEY","SECURE_AUTH_KEY","LOGGED_IN_KEY","NONCE_KEY","AUTH_SALT","SECURE_AUTH_SALT","LOGGED_IN_SALT","NONCE_SALT"] as $n) { $k .= "define(\x27$n\x27, \x27" . bin2hex(random_bytes(32)) . "\x27);\n"; }
+            file_put_contents("wp-config.php", "<?php\n// Ostrý web Běžec Podblanicka (Forpsi, MySQL). Vytvořeno workflow nasazeni-forpsi.yml.\n"
+              . "define(\x27DB_NAME\x27, " . $e("DB_NAME") . ");\ndefine(\x27DB_USER\x27, " . $e("DB_USER") . ");\n"
+              . "define(\x27DB_PASSWORD\x27, " . $e("DB_PASSWORD") . ");\ndefine(\x27DB_HOST\x27, " . $e("DB_HOST") . ");\n"
+              . "define(\x27DB_CHARSET\x27, \x27utf8mb4\x27);\ndefine(\x27DB_COLLATE\x27, \x27\x27);\n"
+              . $k
+              . "\$table_prefix = \x27bp_\x27;\n"
+              . "define(\x27WP_DEBUG\x27, false);\ndefine(\x27DISALLOW_FILE_EDIT\x27, true);\n"
+              . "if (!defined(\x27ABSPATH\x27)) define(\x27ABSPATH\x27, __DIR__ . \x27/\x27);\nrequire_once ABSPATH . \x27wp-settings.php\x27;\n");
+          '
+          php -l wp-config.php
+
+      - name: Nahrát přes FTP do /www
+        env:
+          FTP_SERVER: ${{ secrets.PROD_FTP_SERVER }}
+          FTP_USER: ${{ secrets.PROD_FTP_USERNAME }}
+          FTP_PASS: ${{ secrets.PROD_FTP_PASSWORD }}
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y lftp >/dev/null
+          LFTP="set ftp:ssl-allow yes; set ssl:verify-certificate no; set net:max-retries 5; set net:timeout 60; open -u \"$FTP_USER\",\"$FTP_PASS\" \"$FTP_SERVER\""
+          if lftp -c "$LFTP; cls -1 $FTP_DIR/wp-config.php" 2>/dev/null | grep -q wp-config.php; then
+            echo "wp-config.php už na serveru je, nechávám ho."
+          else
+            echo "První nasazení: nahrávám wp-config.php"
+            lftp -c "$LFTP; mkdir -p $FTP_DIR; put wp-config.php -o $FTP_DIR/wp-config.php"
+          fi
+          # Jádro WordPressu (bez mazání), uploads a cache se nikdy nedotkne
+          lftp -c "$LFTP; mirror -R --parallel=8 --only-newer --no-perms \
+            --exclude-glob wp-content/uploads/ --exclude-glob wp-content/cache/ \
+            --exclude-glob wp-content/plugins/bp-serial/ --exclude-glob wp-content/themes/bezecpodblanicka/ \
+            wordpress/ $FTP_DIR/"
+          # Náš plugin a téma přesně podle repozitáře (smaže i staré soubory)
+          lftp -c "$LFTP; mirror -R --parallel=8 --delete --no-perms wordpress/wp-content/plugins/bp-serial/ $FTP_DIR/wp-content/plugins/bp-serial/"
+          lftp -c "$LFTP; mirror -R --parallel=8 --delete --no-perms wordpress/wp-content/themes/bezecpodblanicka/ $FTP_DIR/wp-content/themes/bezecpodblanicka/"
+          echo "Hotovo."
+
+  data:
+    if: inputs.krok == 'data'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Kontrola
+        env:
+          ADRESA: ${{ inputs.adresa }}
+        run: |
+          [ -n "$ADRESA" ] || { echo "::error::Vyplňte adresu ostrého webu"; exit 1; }
+          case "$ADRESA" in http*) ;; *) echo "::error::Adresa musí začínat https://"; exit 1;; esac
+
+      - name: Přenést obsah a stáhnout fotky
+        env:
+          DB_PASSWORD: ${{ secrets.PROD_DB_PASSWORD }}
+          ZDROJ: ${{ inputs.zdroj }}
+          ADRESA: ${{ inputs.adresa }}
+        run: |
+          export BP_TOKEN=$(php -r 'echo hash_hmac("sha256", "bp-prenos", getenv("DB_PASSWORD"));')
+          python3 deploy/prenos.py "$ZDROJ" "$ADRESA" uploads
+
+      - name: Nahrát fotky přes FTP
+        env:
+          FTP_SERVER: ${{ secrets.PROD_FTP_SERVER }}
+          FTP_USER: ${{ secrets.PROD_FTP_USERNAME }}
+          FTP_PASS: ${{ secrets.PROD_FTP_PASSWORD }}
+        run: |
+          sudo apt-get -qq update && sudo apt-get -qq install -y lftp >/dev/null
+          lftp -c "set ftp:ssl-allow yes; set ssl:verify-certificate no; set net:max-retries 5; set net:timeout 60; open -u \"$FTP_USER\",\"$FTP_PASS\" \"$FTP_SERVER\"; \
+            mirror -R --parallel=8 --only-newer --no-perms uploads/ $FTP_DIR/wp-content/uploads/"
+          echo "Fotky nahrány."
