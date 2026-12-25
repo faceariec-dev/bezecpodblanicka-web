@@ -6,8 +6,6 @@
 
 defined( 'ABSPATH' ) || exit;
 
-// Testovací web smí vydat obsah pro přenos na ostrý web (viz plugin, includes/prenos.php).
-define( 'BP_PRENOS_EXPORT', true );
 
 add_action( 'init', function () {
 	if ( wp_installing() || ! is_blog_installed() || get_option( 'bp_test_setup' ) === '2' ) {
