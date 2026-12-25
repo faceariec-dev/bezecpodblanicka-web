@@ -178,11 +178,11 @@ function bp_data_fix_race_texts() {
 /* Jednorázově: krátké a rychlé, proto přímo při načtení stránky (wp-cron na hostingu nemusí běžet hned). */
 add_action( 'init', function () {
 	$done = (int) get_option( 'bp_data_fix', 0 );
-	if ( wp_installing() || $done >= 6 || get_transient( 'bp_data_fix_lock' ) ) {
+	if ( wp_installing() || $done >= 7 || get_transient( 'bp_data_fix_lock' ) ) {
 		return;
 	}
 	set_transient( 'bp_data_fix_lock', 1, 300 );
-	update_option( 'bp_data_fix', '6' );
+	update_option( 'bp_data_fix', '7' );
 	if ( $done < 2 ) {
 		bp_link_fix_run();
 		update_option( 'bp_data_fix_log', bp_data_fix_standings_2025() );
@@ -196,7 +196,11 @@ add_action( 'init', function () {
 	if ( $done < 5 ) {
 		update_option( 'bp_data_fix_log5', bp_data_fix_pulmaraton_2027() );
 	}
-	bp_link_fix_run();
+	if ( $done < 6 ) {
+		bp_link_fix_run();
+	}
+	// Ukázková loga sponzorů pryč (Leoš 25. 12. 2026: nejsou aktuální).
+	update_option( 'bp_sponzori_demo', '0' );
 	delete_transient( 'bp_data_fix_lock' );
 }, 30 );
 
