@@ -126,6 +126,22 @@ def sjednotit_nazvy(zavody):
         for z in sk:
             z['nazev'] = nej
 
+def nove_adresy_vysledku(zavody):
+    """Časomíry přesunuly výsledky (SportBase na sport-base.eu, Irontime na irontime.cz).
+    Nové adresy podle závodu jsou v pluginu (includes/link-fixes.php), tady se jen převezmou."""
+    php = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'plugin', 'bp-serial', 'includes', 'link-fixes.php')
+    if not os.path.exists(php):
+        return
+    mapa = dict(re.findall(r"'([a-z0-9-]+-20\d\d)'\s*=>\s*'([^']+)'", open(php, encoding='utf-8').read()))
+    mrtve = re.compile(r'web\.archive\.org|//(www\.)?sport-base\.cz/|//vysledky\.irontime\.cz', re.I)
+    for z in zavody:
+        nova = mapa.get(re.sub(r'[^a-z0-9]+', '-', norm(z['nazev'])).strip('-') + '-' + z['datum'][:4])
+        if not nova:
+            continue
+        odkazy = [o for o in z.get('vysledky_odkazy', []) if not mrtve.search(o['url'])]
+        if not any(o['url'] == nova for o in odkazy):
+            odkazy.insert(0, {'url': nova, 'popis': ''})
+        z['vysledky_odkazy'] = odkazy
 
 def main(root, out):
     # --- Galerie: všechny stažené stránky typu fotogalerie, podle /node/N i hezké adresy.
@@ -317,6 +333,7 @@ def main(root, out):
         z['stare_adresy'] = sorted(set(a for a in z['stare_adresy'] if a and a != z.get('klic')))
     zavody.sort(key=lambda z: z['datum'])
 
+    nove_adresy_vysledku(zavody)
     data = {'zdroj': BASE, 'zavody': zavody, 'rocniky': rocniky}
     os.makedirs(os.path.dirname(out) or '.', exist_ok=True)
     with open(out, 'w', encoding='utf-8') as f:

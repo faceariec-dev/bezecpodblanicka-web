@@ -16,7 +16,7 @@ $body = bp_parse_pairs( bp_season_setting( $year, 'body' ) );
 	} ?>
 	<div class="tbl info" style="margin-top:12px"><table><tbody>
 		<tr><th>Počítá se</th><td><?php echo (int) bp_season_setting( $year, 'nejlepsich', 11 ); ?> nejlepších výsledků</td></tr>
-		<tr><th>Hodnocen</th><td>minimálně <?php echo (int) bp_season_setting( $year, 'minimum', 4 ); ?> závody</td></tr>
+		<tr><th>Hodnocen je, kdo má</th><td>aspoň <?php $mn = (int) bp_season_setting( $year, 'minimum', 4 ); echo esc_html( $mn . ' ' . bp_plural( $mn, 'závod', 'závody', 'závodů' ) ); ?></td></tr>
 		<tr><th>Oceňuje se</th><td><?php echo esc_html( bp_season_setting( $year, 'ocenovana', '1.–6.' ) ); ?> místo v každé kategorii</td></tr>
 		<?php if ( $r = bp_season_setting( $year, 'rovnost' ) ) : ?><tr><th>Při rovnosti bodů</th><td><?php echo esc_html( $r ); ?></td></tr><?php endif; ?>
 	</tbody></table></div>

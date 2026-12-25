@@ -32,7 +32,7 @@ if ( ! $event && ! bp_meta( $id, 'bodovany', '1' ) ) {
 $eyebrow .= $past ? ' · proběhl' : ' · ' . mb_strtolower( bp_until( $d ) );
 ?>
 <div class="racehead" style="background-image:url('<?php echo esc_url( $img ); ?>')"><div class="wrap">
-	<a href="<?php echo esc_url( $past ? bp_url( 'vysledky', $year ) : home_url( '/' ) ); ?>" class="small">← <?php echo esc_html( $past ? 'Výsledky a fotky ' . $year : 'Termínovka' ); ?></a>
+	<a href="<?php echo esc_url( bp_url( 'vysledky', $year ) ); ?>" class="small">← <?php echo esc_html( 'Závody ' . $year ); ?></a>
 	<div class="eyebrow"><?php echo esc_html( $eyebrow ); ?></div>
 	<h1><?php echo esc_html( get_the_title() . ' ' . $year ); ?></h1>
 	<?php if ( $p = bp_meta( $id, 'poznamka' ) ) : ?><div class="alert"><?php echo esc_html( $p ); ?></div><?php endif; ?>
@@ -50,7 +50,7 @@ $eyebrow .= $past ? ' · proběhl' : ' · ' . mb_strtolower( bp_until( $d ) );
 		<?php if ( $m = bp_meta( $id, 'misto' ) ) : ?><tr><th>Místo</th><td><?php echo esc_html( $m ); ?><?php if ( $mu = bp_meta( $id, 'mapy_url' ) ) : ?> · <a href="<?php echo esc_url( $mu ); ?>" rel="noopener">Mapa ↗</a><?php endif; ?></td></tr><?php endif; ?>
 		<?php if ( $t = bp_meta( $id, 'trate' ) ) : ?><tr><th>Tratě</th><td><?php echo nl2br( esc_html( $t ) ); ?></td></tr><?php endif; ?>
 		<?php if ( $k = bp_meta( $id, 'kategorie_trate' ) ) : ?><tr><th>Kdo běží kterou trať</th><td><?php echo nl2br( esc_html( $k ) ); ?></td></tr><?php endif; ?>
-		<?php if ( $prop ) : ?><tr><th>Propozice</th><td><a href="<?php echo esc_url( $prop ); ?>"><?php echo esc_html( 'PDF' === bp_ext_label( $prop ) || 'DOC' === bp_ext_label( $prop ) ? 'Stáhnout propozice (' . bp_ext_label( $prop ) . ')' : preg_replace( '#^https?://(www\.)?#', '', $prop ) . ' ↗' ); ?></a></td></tr><?php endif; ?>
+		<?php if ( $prop ) : ?><tr><th>Propozice</th><td><a href="<?php echo esc_url( $prop ); ?>"><?php echo esc_html( in_array( bp_ext_label( $prop ), array( 'PDF', 'DOC', 'JPG', 'PNG' ), true ) ? 'Stáhnout propozice (' . bp_ext_label( $prop ) . ')' : preg_replace( '#^https?://(www\.)?#', '', $prop ) . ' ↗' ); ?></a></td></tr><?php endif; ?>
 		<?php if ( $reg && ! $past ) : ?><tr><th>Registrace</th><td><?php foreach ( $reg as $i => $r ) : ?><?php echo $i ? '<br>' : ''; ?><?php echo esc_html( $r['label'] ); ?>: <?php if ( $r['url'] ) : ?><a href="<?php echo esc_url( $r['url'] ); ?>" rel="noopener"><?php echo esc_html( $r['value'] ); ?></a><?php else : ?><?php echo esc_html( $r['value'] ); ?><?php endif; ?><?php endforeach; ?></td></tr><?php endif; ?>
 		<?php if ( $s = bp_meta( $id, 'startovne' ) ) : ?><tr><th>Startovné</th><td><?php echo esc_html( $s ); ?> <span class="muted small">(závazné v propozicích)</span></td></tr><?php endif; ?>
 		<?php if ( $po = bp_meta( $id, 'poradatel' ) ) : ?><tr><th>Pořadatel</th><td><?php echo esc_html( $po ); ?><?php if ( $pw = bp_meta( $id, 'poradatel_web' ) ) : ?> · <a href="<?php echo esc_url( $pw ); ?>" rel="noopener">web ↗</a><?php endif; ?></td></tr><?php endif; ?>

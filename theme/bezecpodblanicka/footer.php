@@ -9,7 +9,7 @@
 		<?php if ( function_exists( 'bp_setting' ) && bp_setting( 'bp_facebook' ) ) : ?> · <a href="<?php echo esc_url( bp_setting( 'bp_facebook' ) ); ?>" rel="noopener">Facebook</a><?php endif; ?>
 	</div>
 	<?php if ( bpt_plugin_ok() ) : ?>
-	<div><h3>Rychle</h3><a href="<?php echo esc_url( home_url( '/' ) ); ?>">Termínovka</a> · <a href="<?php echo esc_url( bp_url( 'poradi' ) ); ?>">Pořadí</a> · <a href="<?php echo esc_url( bp_url( 'vysledky' ) ); ?>">Výsledky a foto</a> · <a href="<?php echo esc_url( bp_url( 'pravidla' ) ); ?>">Pravidla</a> · <a href="<?php echo esc_url( bp_url( 'kontakt' ) ); ?>">Kontakt</a> · <a href="<?php echo esc_url( bp_url( 'ical' ) ); ?>">Kalendář (iCal)</a></div>
+	<div><h3>Rychle</h3><a href="<?php echo esc_url( bp_url( 'vysledky', bp_current_year() ) ); ?>">Závody</a> · <a href="<?php echo esc_url( bp_url( 'poradi' ) ); ?>">Pořadí</a> · <a href="<?php echo esc_url( bp_url( 'pravidla' ) ); ?>">Pravidla</a> · <a href="<?php echo esc_url( bp_url( 'kontakt' ) ); ?>">Kontakt</a> · <a href="<?php echo esc_url( bp_url( 'ical' ) ); ?>">Kalendář (iCal)</a></div>
 	<?php endif; ?>
 </div></footer>
 <div class="lb" id="lb" hidden role="dialog" aria-modal="true" aria-label="Fotka"><img alt=""><button class="x" type="button" aria-label="Zavřít">×</button><button class="pv" type="button" aria-label="Předchozí">‹</button><button class="nx" type="button" aria-label="Další">›</button><p></p></div>

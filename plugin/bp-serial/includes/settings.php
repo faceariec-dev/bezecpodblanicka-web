@@ -7,7 +7,8 @@ defined( 'ABSPATH' ) || exit;
 
 function bp_settings_defaults() {
 	return array(
-		'bp_contact_email' => array( 'Kontaktní e-mail', 'email', 'info@bezecpodblanicka.cz', 'Sem chodí zprávy z formuláře a zobrazuje se v patičce.' ),
+		'bp_contact_email' => array( 'Kontaktní e-mail', 'email', 'info@bezecpodblanicka.cz', 'Ukazuje se na stránce Kontakt a v patičce.' ),
+		'bp_organizatori'  => array( 'Organizátoři seriálu', 'textarea', "Jan Mayer | mayer52@seznam.cz | 603 255 592\nIvan Cinka | i.cinka@seznam.cz | 737 916 230", 'Stránka Kontakt. Každý na nový řádek: Jméno | e-mail | telefon (volitelně čtvrtý údaj: role, např. hlavní organizátor).' ),
 		'bp_about'         => array( 'Jak seriál funguje (krátce)', 'textarea', 'Body se sbírají na všech bodovaných závodech. Do celkového pořadí se počítá 11 nejlepších výsledků, hodnocen je, kdo má aspoň 4 závody. Oceňuje se 1.–6. místo v každé kategorii.', 'Text na úvodní stránce. Podrobnosti jsou v Pravidlech.' ),
 		'bp_facebook'      => array( 'Facebook (odkaz)', 'url', '', '' ),
 		'bp_since'         => array( 'Seriál běží od roku', 'number', '2016', '' ),

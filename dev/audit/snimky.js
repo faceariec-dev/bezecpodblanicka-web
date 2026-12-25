@@ -9,7 +9,7 @@ fs.mkdirSync(OUT, { recursive: true });
   const p0 = await b.newPage();
   await p0.goto(B);
   const zav = await p0.$$eval('a[href*="/zavod/"]', (as) => [...new Set(as.map((a) => a.href))]);
-  const pages = { uvod: B, 'zavod-pristi': B + 'zavod/novorocni-konopiste-2027/', 'zavod-probehly': B + 'zavod/cercansky-chlum-2026/', vysledky: B + 'vysledky/2027/', poradi: B + 'poradi/2026/?hledat=novak' };
+  const pages = { uvod: B, 'zavod-pristi': B + 'zavod/novorocni-konopiste-2027/', 'zavod-probehly': B + 'zavod/cercansky-chlum-2026/', vysledky: B + 'vysledky/2027/', poradi: B + 'poradi/2026/?hledat=novak', kontakt: B + 'kontakt/', stepanov: B + 'zavod/stepanovsky-trhak-2027/' };
   fs.writeFileSync(OUT + '/odkazy-zavodu-na-uvodu.txt', zav.join('\n'));
   for (const [n, u] of Object.entries(pages)) {
     if (!u) continue;
