@@ -72,9 +72,9 @@ jobs:
           echo "=== Závody bez fotek a stránky starého webu s obrázky ==="
           python3 deploy/galerie.py kontrola /tmp/web/www.bezecpodblanicka.cz /tmp/novy.json || true
           echo "=== Stránky node/N, které stahování nenašlo ==="
-          for n in $(seq 1 700); do
+          for n in $(seq 88 700); do
             [ -e "/tmp/web/www.bezecpodblanicka.cz/node/$n" ] && continue
-            r=$(curl -sk -m 15 -o /tmp/n.html -w '%{http_code}' "https://www.bezecpodblanicka.cz/node/$n")
+            r=$(curl -sk -m 15 -o /tmp/n.html -w '%{http_code}' "https://www.bezecpodblanicka.cz/node/$n" || true)
             [ "$r" = 404 ] && continue
             echo "node/$n $r $(grep -o '<title>[^<]*' /tmp/n.html | head -1) $(grep -o 'node-type-[a-z_-]*' /tmp/n.html | head -1) obr=$(grep -o 'sites/default/files/[^"]*\.\(jpe\?g\|JPG\|png\)' /tmp/n.html | sort -u | wc -l)"
           done
