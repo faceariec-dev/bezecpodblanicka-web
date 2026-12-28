@@ -111,5 +111,34 @@ def prehled(root):
             print('VÝPIS', fn, [a.get_text(strip=True) + ' ' + a['href'] for a in s.select('.view-fotogalerie a[href]')][:60])
 
 
+def kontrola(root, novy_json):
+    """Pro každý proběhlý závod bez fotek hledá na starém webu stránky se stejným názvem a obrázky."""
+    import re, unicodedata
+    from bs4 import BeautifulSoup
+
+    def norm(t):
+        return re.sub(r'[^a-z0-9]+', ' ', unicodedata.normalize('NFKD', t).encode('ascii', 'ignore').decode().lower()).strip()
+
+    stranky = []
+    for dp, _, fs in os.walk(root):
+        for fn in fs:
+            p = os.path.join(dp, fn)
+            try:
+                s = BeautifulSoup(open(p, encoding='utf-8', errors='ignore').read(), 'lxml')
+            except Exception:  # noqa: BLE001
+                continue
+            t = (s.title.get_text() if s.title else '').split('|')[0].strip()
+            main = s.select_one('#block-system-main') or s
+            imgs = [i.get('src', '') for i in main.select('img') if 'sites/default/files' in i.get('src', '')]
+            links = [a['href'] for a in main.select('a[href]') if re.search(r'\.(jpe?g|png)$', a['href'], re.I)]
+            text = main.get_text(' ', strip=True)
+            stranky.append((os.path.relpath(p, root), t, norm(t), len(set(imgs + links)), text[:4000]))
+    zavody = [z for z in json.load(open(novy_json))['zavody'] if not z.get('fotky') and z['datum'] < '2026-12-28']
+    for z in sorted(zavody, key=lambda z: z['datum']):
+        n, rok = norm(z['nazev']), z['datum'][:4]
+        kand = [(p, t, c) for p, t, nt, c, tx in stranky if c > 0 and (n in nt or nt in n) and nt and (rok in p or rok in t or rok in tx)]
+        print(f"{z['datum']} {z['nazev']}: " + ('; '.join(f'{p} „{t}“ {c} obr.' for p, t, c in kand[:5]) or 'nic'))
+
+
 if __name__ == '__main__':
-    {'vyber': vyber, 'stahni': stahni, 'posli': posli, 'prehled': prehled}[sys.argv[1]](*sys.argv[2:])
+    {'vyber': vyber, 'stahni': stahni, 'posli': posli, 'prehled': prehled, 'kontrola': kontrola}[sys.argv[1]](*sys.argv[2:])

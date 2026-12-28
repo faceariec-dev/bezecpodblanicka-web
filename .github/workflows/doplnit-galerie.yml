@@ -69,6 +69,15 @@ jobs:
           python3 -m pip install --quiet --user --break-system-packages beautifulsoup4 lxml
           python3 migrace/zpracovat.py /tmp/web/www.bezecpodblanicka.cz /tmp/novy.json
           python3 deploy/galerie.py prehled /tmp/web/www.bezecpodblanicka.cz | sort | grep -i "2026\|VÝPIS" || true
+          echo "=== Závody bez fotek a stránky starého webu s obrázky ==="
+          python3 deploy/galerie.py kontrola /tmp/web/www.bezecpodblanicka.cz /tmp/novy.json || true
+          echo "=== Stránky node/N, které stahování nenašlo ==="
+          for n in $(seq 1 700); do
+            [ -e "/tmp/web/www.bezecpodblanicka.cz/node/$n" ] && continue
+            r=$(curl -sk -m 15 -o /tmp/n.html -w '%{http_code}' "https://www.bezecpodblanicka.cz/node/$n")
+            [ "$r" = 404 ] && continue
+            echo "node/$n $r $(grep -o '<title>[^<]*' /tmp/n.html | head -1) $(grep -o 'node-type-[a-z_-]*' /tmp/n.html | head -1) obr=$(grep -o 'sites/default/files/[^"]*\.\(jpe\?g\|JPG\|png\)' /tmp/n.html | sort -u | wc -l)"
+          done
           python3 deploy/galerie.py vyber /tmp/novy.json migrace/vystup/import.json "$OD" /tmp/vyber.json
 
       - name: Stažení fotek
