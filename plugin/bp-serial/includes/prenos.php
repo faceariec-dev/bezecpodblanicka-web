@@ -48,7 +48,57 @@ add_action( 'rest_api_init', function () {
 		},
 		'callback'            => 'bp_prenos_import',
 	) );
+	register_rest_route( 'bp/v1', '/prenos/galerie', array(
+		'methods'             => 'POST',
+		'permission_callback' => function ( WP_REST_Request $r ) {
+			$t = bp_prenos_token();
+			return '' !== $t && hash_equals( $t, (string) $r->get_header( 'x-bp-token' ) );
+		},
+		'callback'            => 'bp_prenos_galerie',
+	) );
 } );
+
+/**
+ * Doplnění jedné fotky do galerie závodu (chybějící galerie ze starého webu).
+ * Tělo: {"zavod":{nazev,datum,typ,klic…},"fotka":{"url":"původní adresa","data":"base64","fotograf":""},"poradi":3}
+ * Fotka se stejnou původní adresou se podruhé neuloží.
+ */
+function bp_prenos_galerie( WP_REST_Request $r ) {
+	$b = $r->get_json_params();
+	$z = (array) ( $b['zavod'] ?? array() );
+	$f = (array) ( $b['fotka'] ?? array() );
+	if ( empty( $z['nazev'] ) || empty( $z['datum'] ) || empty( $f['url'] ) || empty( $f['data'] ) ) {
+		return new WP_Error( 'bp', 'chybí údaje', array( 'status' => 400 ) );
+	}
+	unset( $z['fotky'], $z['vysledky_soubory'] );
+	$race = bp_import_race( $z );
+	if ( is_wp_error( $race ) ) {
+		return $race;
+	}
+	$src = esc_url_raw( $f['url'] );
+	if ( $att = bp_import_find_attachment( $src ) ) {
+		return array( 'zavod' => $race, 'fotka' => $att, 'nova' => false );
+	}
+	$name = sanitize_file_name( rawurldecode( basename( (string) wp_parse_url( $src, PHP_URL_PATH ) ) ) ) ?: 'foto.jpg';
+	$dir  = trailingslashit( get_temp_dir() ) . 'bp-galerie-' . wp_generate_password( 8, false );
+	wp_mkdir_p( $dir );
+	$tmp = $dir . '/' . $name;
+	file_put_contents( $tmp, base64_decode( (string) $f['data'] ) ); // phpcs:ignore
+	$fotograf = sanitize_text_field( $f['fotograf'] ?? '' );
+	$sub      = '/zavody/' . substr( $z['datum'], 0, 4 ) . '/' . get_post_field( 'post_name', $race );
+	$att      = bp_import_file( array( 'soubor' => $tmp, 'popis' => $z['nazev'] . ' ' . substr( $z['datum'], 0, 4 ) ), $race, $sub, array( '_bp_gallery' => 1, '_bp_fotograf' => $fotograf ), '' );
+	@unlink( $tmp ); // phpcs:ignore
+	@rmdir( $dir ); // phpcs:ignore
+	if ( is_wp_error( $att ) ) {
+		return $att;
+	}
+	update_post_meta( $att, '_bp_import_zdroj', $src );
+	wp_update_post( array( 'ID' => $att, 'menu_order' => (int) ( $b['poradi'] ?? 0 ), 'post_excerpt' => $fotograf ? 'Foto: ' . $fotograf : '' ) );
+	if ( function_exists( 'bp_cache_flush' ) ) {
+		bp_cache_flush();
+	}
+	return array( 'zavod' => $race, 'fotka' => $att, 'nova' => true );
+}
 
 /**
  * ?co=prehled            seznam tabulek s počty řádků a adresa webu

@@ -1,0 +1,84 @@
+name: Doplnit galerie ze starého webu
+
+# Starý web (Drupal u Station) už není na doméně, proto se na runneru doména
+# přesměruje na zadanou IP adresu starého serveru (/etc/hosts). Stáhnou se
+# stránky, najdou galerie, které v předchozím stažení chyběly, stáhnou se jejich
+# fotky a pošlou se na nový web (Forpsi). Spouští se ručně.
+
+on:
+  push:
+    branches: ['claude/**']
+    paths: [deploy/galerie.conf]
+  workflow_dispatch:
+    inputs:
+      ip:
+        description: IP adresa starého serveru (Station)
+        required: true
+      od:
+        description: Galerie závodů od data
+        default: '2026-01-01'
+      adresa:
+        description: Adresa nového webu
+        default: https://bezecpodblanicka.cz
+      poslat:
+        description: Poslat fotky na nový web (jinak jen zkontrolovat, co chybí)
+        type: boolean
+        default: false
+
+jobs:
+  galerie:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Nastavení
+        run: |
+          # Při ručním spuštění z formuláře, jinak ze souboru deploy/galerie.conf
+          if [ "${{ github.event_name }}" = workflow_dispatch ]; then
+            { echo "IP=${{ inputs.ip }}"; echo "OD=${{ inputs.od }}"; echo "ADRESA=${{ inputs.adresa }}"; echo "POSLAT=${{ inputs.poslat }}"; } >> "$GITHUB_ENV"
+          else
+            grep -E '^(IP|OD|ADRESA|POSLAT)=' deploy/galerie.conf >> "$GITHUB_ENV"
+          fi
+
+      - name: Starý web na zadané IP
+        run: |
+          [[ "$IP" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]] || { echo "::error::Neplatná IP"; exit 1; }
+          echo "$IP www.bezecpodblanicka.cz bezecpodblanicka.cz" | sudo tee -a /etc/hosts
+          html=$(curl -sk -m 30 https://www.bezecpodblanicka.cz/ || curl -s -m 30 http://www.bezecpodblanicka.cz/)
+          echo "$html" | grep -o '<title>[^<]*' | head -1
+          if echo "$html" | grep -q 'wp-content'; then echo "::error::Na této IP je nový WordPress, ne starý web"; exit 1; fi
+          echo "$html" | grep -q 'sites/default\|Drupal' || { echo "::error::Na této IP není starý web"; exit 1; }
+
+      - name: Stažení stránek starého webu
+        run: |
+          mkdir -p /tmp/web && cd /tmp/web
+          wget --recursive --level=6 --no-parent --no-verbose --no-check-certificate \
+            --domains=www.bezecpodblanicka.cz,bezecpodblanicka.cz \
+            --reject-regex='(/user|/admin|/node/add|/comment/reply|/search|/filter/tips|\?destination=|/rss\.xml|/feed)' \
+            --reject='jpg,jpeg,JPG,JPEG,png,PNG,gif,webp,pdf,PDF,xls,xlsx,XLS,doc,docx,zip,mp4,css,js,ico,svg,woff,woff2,ttf' \
+            --wait=0.2 --tries=3 --timeout=30 -e robots=off \
+            --user-agent='Mozilla/5.0 (archiv bezecpodblanicka)' \
+            https://www.bezecpodblanicka.cz/ https://www.bezecpodblanicka.cz/fotogalerie \
+            $(for y in $(seq 2016 2026); do echo https://www.bezecpodblanicka.cz/vysledky-zavodu/$y https://www.bezecpodblanicka.cz/fotogalerie/$y; done) \
+            >/dev/null 2>&1 || true
+          find . -type f | wc -l
+
+      - name: Co chybí
+        run: |
+          python3 -m pip install --quiet --user --break-system-packages beautifulsoup4 lxml
+          python3 migrace/zpracovat.py /tmp/web/www.bezecpodblanicka.cz /tmp/novy.json
+          python3 deploy/galerie.py vyber /tmp/novy.json migrace/vystup/import.json "$OD" /tmp/vyber.json
+
+      - name: Stažení fotek
+        if: env.POSLAT == 'true'
+        run: python3 deploy/galerie.py stahni /tmp/vyber.json /tmp/fotky
+
+      - name: Poslat na nový web
+        if: env.POSLAT == 'true'
+        env:
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+        run: |
+          sudo sed -i '/bezecpodblanicka/d' /etc/hosts
+          export BP_TOKEN=$(php -r 'echo hash_hmac("sha256", "bp-prenos", getenv("DB_PASSWORD"));')
+          python3 deploy/galerie.py posli /tmp/vyber.json /tmp/fotky "$ADRESA"
