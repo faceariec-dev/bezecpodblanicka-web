@@ -65,6 +65,7 @@ def posli(vyber_json, slozka, cil):
     nove = 0
     for z in json.load(open(vyber_json)):
         zav = {k: v for k, v in z.items() if k not in ('fotky', 'vysledky_soubory')}
+        pred = nove
         for i, f in enumerate(z['fotky']):
             p = soubor(f['url'], slozka)
             if not os.path.exists(p):
@@ -83,7 +84,7 @@ def posli(vyber_json, slozka, cil):
                 except Exception as e:  # noqa: BLE001
                     print('  znovu', e, flush=True)
                     time.sleep(3 * (pokus + 1))
-        print(f"{z['datum']} {z['nazev']}: hotovo", flush=True)
+        print(f"{z['datum']} {z['nazev']}: {len(z['fotky'])} fotek, nově doplněno {nove - pred}", flush=True)
     print('Nových fotek na webu:', nove)
 
 

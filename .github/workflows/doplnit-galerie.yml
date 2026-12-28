@@ -38,7 +38,7 @@ jobs:
           if [ "${{ github.event_name }}" = workflow_dispatch ]; then
             { echo "IP=${{ inputs.ip }}"; echo "OD=${{ inputs.od }}"; echo "ADRESA=${{ inputs.adresa }}"; echo "POSLAT=${{ inputs.poslat }}"; } >> "$GITHUB_ENV"
           else
-            grep -E '^(IP|OD|ADRESA|POSLAT)=' deploy/galerie.conf >> "$GITHUB_ENV"
+            grep -E '^(IP|OD|ADRESA|POSLAT|VSE)=' deploy/galerie.conf >> "$GITHUB_ENV"
           fi
 
       - name: Starý web na zadané IP
@@ -71,14 +71,9 @@ jobs:
           python3 deploy/galerie.py prehled /tmp/web/www.bezecpodblanicka.cz | sort | grep -i "2026\|VÝPIS" || true
           echo "=== Závody bez fotek a stránky starého webu s obrázky ==="
           python3 deploy/galerie.py kontrola /tmp/web/www.bezecpodblanicka.cz /tmp/novy.json || true
-          echo "=== Stránky node/N, které stahování nenašlo ==="
-          for n in $(seq 88 700); do
-            [ -e "/tmp/web/www.bezecpodblanicka.cz/node/$n" ] && continue
-            r=$(curl -sk -m 15 -o /tmp/n.html -w '%{http_code}' "https://www.bezecpodblanicka.cz/node/$n" || true)
-            [ "$r" = 404 ] && continue
-            echo "node/$n $r $(grep -o '<title>[^<]*' /tmp/n.html | head -1) $(grep -o 'node-type-[a-z_-]*' /tmp/n.html | head -1) obr=$(grep -o 'sites/default/files/[^"]*\.\(jpe\?g\|JPG\|png\)' /tmp/n.html | sort -u | wc -l)"
-          done
-          python3 deploy/galerie.py vyber /tmp/novy.json migrace/vystup/import.json "$OD" /tmp/vyber.json
+          # VSE=true: poslat všechny galerie od data OD; fotky, které už na webu jsou, nový web přeskočí
+          if [ "$VSE" = true ]; then echo '{"zavody":[]}' > /tmp/srovnani.json; else cp migrace/vystup/import.json /tmp/srovnani.json; fi
+          python3 deploy/galerie.py vyber /tmp/novy.json /tmp/srovnani.json "$OD" /tmp/vyber.json
 
       - name: Stažení fotek
         if: env.POSLAT == 'true'
