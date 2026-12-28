@@ -87,5 +87,29 @@ def posli(vyber_json, slozka, cil):
     print('Nových fotek na webu:', nove)
 
 
+def prehled(root):
+    """Vypíše všechny stránky galerií a výpis /fotogalerie/2026 (diagnostika)."""
+    import re
+    from bs4 import BeautifulSoup
+    for dp, _, fs in os.walk(root):
+        for fn in fs:
+            p = os.path.join(dp, fn)
+            try:
+                s = BeautifulSoup(open(p, encoding='utf-8', errors='ignore').read(), 'lxml')
+            except Exception:  # noqa: BLE001
+                continue
+            cls = s.body.get('class', []) if s.body else []
+            t = (s.title.get_text() if s.title else '').split('|')[0].strip()
+            if any('fotogalerie' in c for c in cls) or re.search(r'desít|nevekl|velíš|posvíc|senohr|lyžař|vyhodno', t, re.I):
+                n = len(s.select('a.colorbox, .field-name-field-fotografie a'))
+                imgs = len(s.select('#block-system-main img'))
+                print(f'{os.path.relpath(p, root)} | {t} | {[c for c in cls if c.startswith("node-type")]} | odkazů {n} | obrázků {imgs}')
+    fg = os.path.join(root, 'fotogalerie')
+    for fn in sorted(os.listdir(fg)) if os.path.isdir(fg) else []:
+        if fn.startswith('2026'):
+            s = BeautifulSoup(open(os.path.join(fg, fn), encoding='utf-8', errors='ignore').read(), 'lxml')
+            print('VÝPIS', fn, [a.get_text(strip=True) + ' ' + a['href'] for a in s.select('.view-fotogalerie a[href]')][:60])
+
+
 if __name__ == '__main__':
-    {'vyber': vyber, 'stahni': stahni, 'posli': posli}[sys.argv[1]](*sys.argv[2:])
+    {'vyber': vyber, 'stahni': stahni, 'posli': posli, 'prehled': prehled}[sys.argv[1]](*sys.argv[2:])

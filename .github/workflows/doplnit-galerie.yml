@@ -68,6 +68,7 @@ jobs:
         run: |
           python3 -m pip install --quiet --user --break-system-packages beautifulsoup4 lxml
           python3 migrace/zpracovat.py /tmp/web/www.bezecpodblanicka.cz /tmp/novy.json
+          python3 deploy/galerie.py prehled /tmp/web/www.bezecpodblanicka.cz | sort | grep -i "2026\|VÝPIS" || true
           python3 deploy/galerie.py vyber /tmp/novy.json migrace/vystup/import.json "$OD" /tmp/vyber.json
 
       - name: Stažení fotek
