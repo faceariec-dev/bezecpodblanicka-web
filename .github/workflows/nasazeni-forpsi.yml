@@ -67,6 +67,7 @@ jobs:
           rm -f wordpress/wp-config-sample.php wordpress/readme.html wordpress/license.txt
           mkdir -p wordpress/wp-content/mu-plugins
           cp -r plugin/bp-serial wordpress/wp-content/plugins/
+          cp -r plugin/bp-statistiky wordpress/wp-content/plugins/
           cp -r theme/bezecpodblanicka wordpress/wp-content/themes/
           cp deploy/bp-setup-ostry.php wordpress/wp-content/mu-plugins/
           cp deploy/htaccess-ostry wordpress/.htaccess
