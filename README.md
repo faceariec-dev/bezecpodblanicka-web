@@ -1,10 +1,11 @@
 # Web Běžec Podblanicka (WordPress)
 
-Nový web seriálu podle schváleného náhledu: vlastní téma a jeden vlastní plugin, žádné další pluginy nejsou potřeba.
+Nový web seriálu podle schváleného náhledu: vlastní téma, hlavní plugin a malý nepovinný plugin na návštěvnost. Žádné další pluginy nejsou potřeba.
 
 | Složka | Co to je |
 |---|---|
 | `plugin/bp-serial` | Plugin „Běžec Podblanicka – seriál“: závody, ročníky, termínovka, fotky a role Fotograf, průběžné pořadí s hledáním, sponzoři, kontaktní formulář, iCal, přesměrování starých adres |
+| `plugin/bp-statistiky` | Samostatný plugin „návštěvnost“: uživatelé, návštěvy, zobrazení a zdroje v administraci |
 | `theme/bezecpodblanicka` | Téma podle náhledu (písma a obrázky jsou uložené v tématu, nic se nenačítá z Googlu) |
 | `dev/` | Ukázková data pro vyzkoušení (na ostrý web nepatří) |
 | `bin/build.sh` | Zabalí plugin a téma do ZIPů do `dist/` |
@@ -51,6 +52,8 @@ Stránka **Kontakt** se vytvoří sama při aktivaci pluginu. Menu se vypíše s
 **Fotograf**: Uživatelé → Přidat nového → role **Fotograf**. Po přihlášení vidí jen stránku „Nahrát fotky“: vybere proběhlý závod, přetáhne fotky (desítky najednou), web je zmenší na max. 2000 px a podepíše jménem fotografa. Smazat může jen své fotky. Správce má stejnou stránku pod „Fotky závodů“ a může nahrávat ke kterémukoli závodu.
 
 **Sponzoři** (menu Sponzoři → Přidat sponzora): název, logo, odkaz na web, zaškrtnutí „Hlavní partner“ (větší logo, jsou první) a pořadí (menší číslo dřív). Loga se ukazují na všech stránkách v úzkém pásku pod hlavičkou, v pruhu nad patičkou, nebo v obou (Nastavení → Běžec Podblanicka), do libovolné stránky je jde vložit zkratkou `[bp_sponzori]` (vlastní nadpis: `[bp_sponzori nadpis="Děkujeme"]`). Nadpis pruhu jde změnit v Nastavení → Běžec Podblanicka. Kdo skončí, stačí přepnout na koncept. Dokud není zadaný žádný sponzor, ukazují se smyšlená ukázková loga (jdou vypnout v nastavení), po přidání prvního sponzora zmizí sama. Logo nejlépe PNG s průhledným pozadím, aspoň 400 px na šířku.
+
+**Návštěvnost** (menu Návštěvnost, plugin `bp-statistiky`): uživatelé, návštěvy a zobrazení za den, 7, 30, 90 dní a rok, zdroje (vyhledávače, sociální sítě, odkazující weby), nejčtenější stránky a poměr mobil/počítač. Měří se zprávou z prohlížeče, takže funguje i s cache stránek a nepočítá roboty, kteří jen stahují HTML. Návštěvníci nedostávají cookies, IP adresa se neukládá (jen denní otisk se solí, který se maže). Prohlížeče, ve kterých se někdo přihlásil do administrace, se nepočítají. Smazání pluginu v administraci smaže i naměřená data.
 
 **Přesměrování starých adres** (Nastavení → Běžec Podblanicka): řádky `/node/219 /zavod/novorocni-konopiste-2016/`, aby fungovaly staré odkazy z Facebooku a Googlu.
 
