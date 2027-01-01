@@ -70,7 +70,16 @@ function bp_cache_build() {
 	static $b = null;
 	if ( null === $b ) {
 		$theme = WP_CONTENT_DIR . '/themes/' . get_option( 'stylesheet' ) . '/style.css';
-		$b     = (int) @filemtime( BP_FILE ) . '-' . (int) @filemtime( $theme ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+		// Všechny soubory pluginu: FTP nahrává jen změněné, hlavní soubor se měnit nemusí.
+		$m = (int) @filemtime( BP_FILE ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+		foreach ( (array) glob( dirname( BP_FILE ) . '/includes/*.php' ) as $f ) {
+			$m = max( $m, (int) @filemtime( $f ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+		}
+		$t = (int) @filemtime( $theme ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+		foreach ( (array) glob( dirname( $theme ) . '/*.php' ) as $f ) {
+			$t = max( $t, (int) @filemtime( $f ) ); // phpcs:ignore WordPress.PHP.NoSilencedErrors
+		}
+		$b = $m . '-' . $t;
 	}
 	return $b;
 }

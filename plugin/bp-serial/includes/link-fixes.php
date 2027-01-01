@@ -178,11 +178,11 @@ function bp_data_fix_race_texts() {
 /* Jednorázově: krátké a rychlé, proto přímo při načtení stránky (wp-cron na hostingu nemusí běžet hned). */
 add_action( 'init', function () {
 	$done = (int) get_option( 'bp_data_fix', 0 );
-	if ( wp_installing() || $done >= 6 || get_transient( 'bp_data_fix_lock' ) ) {
+	if ( wp_installing() || $done >= 8 || get_transient( 'bp_data_fix_lock' ) ) {
 		return;
 	}
 	set_transient( 'bp_data_fix_lock', 1, 300 );
-	update_option( 'bp_data_fix', '6' );
+	update_option( 'bp_data_fix', '8' );
 	if ( $done < 2 ) {
 		bp_link_fix_run();
 		update_option( 'bp_data_fix_log', bp_data_fix_standings_2025() );
@@ -196,11 +196,42 @@ add_action( 'init', function () {
 	if ( $done < 5 ) {
 		update_option( 'bp_data_fix_log5', bp_data_fix_pulmaraton_2027() );
 	}
-	bp_link_fix_run();
+	if ( $done < 6 ) {
+		bp_link_fix_run();
+	}
+	if ( $done < 8 ) {
+		update_option( 'bp_data_fix_log8', bp_data_fix_vysledky_novorocni_2027() );
+	}
+	// Ukázková loga sponzorů pryč (Leoš 25. 12. 2026: nejsou aktuální).
+	update_option( 'bp_sponzori_demo', '0' );
 	delete_transient( 'bp_data_fix_lock' );
 }, 30 );
 
 
+
+/**
+ * Výsledky Novoročního Konopiště 2027 (od Leoše, 1. 1. 2027).
+ */
+function bp_data_fix_vysledky_novorocni_2027() {
+	$q = get_posts( array(
+		'post_type'      => 'bp_zavod',
+		'post_status'    => 'any',
+		'posts_per_page' => 1,
+		'meta_key'       => '_bp_datum', // phpcs:ignore WordPress.DB.SlowDBQuery
+		'meta_value'     => '2027-01-01', // phpcs:ignore WordPress.DB.SlowDBQuery
+	) );
+	if ( ! $q ) {
+		return 'závod 1. 1. 2027 nenalezen';
+	}
+	$id  = $q[0]->ID;
+	$url = 'https://sport-base.eu/competitions/novorocni-beh-2027/results?track=5-4-km';
+	$old = (string) get_post_meta( $id, '_bp_vysledky_odkazy', true );
+	if ( false === strpos( $old, 'novorocni-beh-2027/results' ) ) {
+		update_post_meta( $id, '_bp_vysledky_odkazy', trim( $old . "\nVýsledky (SportBase) | " . $url ) );
+	}
+	bp_cache_flush();
+	return 'výsledky doplněny k závodu ' . $id;
+}
 
 /**
  * Propozice Novoročního Konopiště 2027 (od Leoše, 6. 12. 2026).

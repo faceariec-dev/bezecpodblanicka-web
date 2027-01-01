@@ -13,13 +13,22 @@ if ( ! bpt_plugin_ok() ) {
 }
 $today = bp_today();
 $next  = bp_next_race();
+// Dnešní závod, který už má výsledky, patří mezi proběhlé (Leoš 1. 1. 2027).
+$done_today = ( $next && bp_race_date( $next->ID ) === $today && bp_results_links( $next->ID ) ) ? $next : null;
+if ( $done_today ) {
+	$after = bp_get_races( array( 'from' => $today, 'limit' => 1, 'exclude' => array( $done_today->ID ) ) );
+	$next  = $after ? $after[0] : null;
+}
 $year  = (int) wp_date( 'Y' );
 $hero  = $next ? bp_hero_images( $next->ID ) : array();
 if ( ! $hero ) {
 	$hero = array( bpt_img( 'hero.jpg' ) );
 }
 // Poslední proběhlé závody (bez vyhodnocení) a jejich ročník = sezóna pro výsledky.
-$last   = bp_get_races( array( 'before' => $today, 'order' => 'DESC', 'include_events' => false, 'limit' => 3 ) );
+$last   = bp_get_races( array( 'before' => $today, 'order' => 'DESC', 'include_events' => false, 'limit' => $done_today ? 2 : 3 ) );
+if ( $done_today ) {
+	array_unshift( $last, $done_today );
+}
 $season = $last ? bp_race_year( $last[0]->ID ) : $year;
 // Pořadí: nejnovější ročník, který má načtený soubor.
 $p_year = 0;
@@ -126,17 +135,29 @@ foreach ( bp_season_years() as $y ) {
 
 <?php if ( $last ) : ?>
 <section class="wrap">
-	<div class="head"><h2>Poslední výsledky</h2><a class="chip g" href="<?php echo esc_url( bp_url( 'vysledky', $season ) ); ?>">Všechny výsledky a fotky <?php echo (int) $season; ?></a></div>
-	<div class="tiles">
-		<?php foreach ( $last as $r ) {
-			bpt_result_tile( $r );
-		} ?>
-	</div>
+	<?php
+	// Po ročnících, aby se letošní a loňské výsledky nepletly (Leoš 1. 1. 2027).
+	$by_year = array();
+	foreach ( $last as $r ) {
+		$by_year[ bp_race_year( $r->ID ) ][] = $r;
+	}
+	$first = true;
+	foreach ( $by_year as $y => $races ) :
+		$multi = count( $by_year ) > 1;
+		?>
+		<div class="head<?php echo $multi ? ' yr' : ''; ?>"<?php echo $first ? '' : ' style="margin-top:40px"'; ?>><?php echo $multi ? '<h2>' . ( $first ? 'Výsledky ' : 'Poslední výsledky ' ) . (int) $y . '</h2>' : '<h2>Poslední výsledky</h2>'; ?><a class="chip g" href="<?php echo esc_url( bp_url( 'vysledky', $y ) ); ?>">Všechny výsledky a fotky <?php echo (int) $y; ?></a></div>
+		<div class="tiles">
+			<?php foreach ( $races as $r ) {
+				bpt_result_tile( $r );
+			} ?>
+		</div>
+		<?php $first = false; ?>
+	<?php endforeach; ?>
 </section>
 <?php endif; ?>
 
 <?php
-$upcoming = bp_get_races( array( 'from' => $today, 'limit' => 6, 'exclude' => $next ? array( $next->ID ) : array() ) );
+$upcoming = bp_get_races( array( 'from' => $today, 'limit' => 6, 'exclude' => array_filter( array( $next ? $next->ID : 0, $done_today ? $done_today->ID : 0 ) ) ) );
 if ( $upcoming ) :
 	$u_year = bp_race_year( $upcoming[0]->ID );
 	$pdf    = (int) bp_season_setting( $u_year, 'terminovka_pdf', 0 );

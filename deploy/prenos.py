@@ -43,29 +43,48 @@ def imp(body):
     raise SystemExit('Import neodpovídá')
 
 
-prehled = export(co='prehled')
-puvodni = prehled['home'].rstrip('/')
-print('Zdroj:', puvodni, prehled['tabulky'])
-for t, pocet in prehled['tabulky'].items():
-    od, prvni, celkem = 0, True, 0
-    while od is not None:
-        dav = export(co='tabulka', t=t, od=od, po=400)
-        r = imp({'krok': 'tabulka', 't': t, 'prvni': prvni, 'z': puvodni, 'radky': dav['radky']})
-        celkem += r['ulozeno']
-        prvni, od = False, dav['dalsi']
-    print(f'{t}: {celkem} z {pocet}', flush=True)
+# Skutečná adresa nového webu (s www nebo bez) a kontrola, že je to opravdu nový web.
+info = json.loads(get(CIL + '/wp-json/'))
+if '/bp/v1/prenos/import' not in info.get('routes', {}):
+    raise SystemExit(f'{CIL} není nový web (chybí přenos), možná ještě neplatí DNS. Odpověděl: {info.get("home")}')
+CIL = info['home'].rstrip('/')
+print('Cíl:', CIL, flush=True)
+
+if os.environ.get('BP_JEN_FOTKY') != 'true':
+    prehled = export(co='prehled')
+    puvodni = prehled['home'].rstrip('/')
+    print('Zdroj:', puvodni, prehled['tabulky'])
+    for t, pocet in prehled['tabulky'].items():
+        od, prvni, celkem = 0, True, 0
+        while od is not None:
+            dav = export(co='tabulka', t=t, od=od, po=400)
+            r = imp({'krok': 'tabulka', 't': t, 'prvni': prvni, 'z': puvodni, 'radky': dav['radky']})
+            celkem += r['ulozeno']
+            prvni, od = False, dav['dalsi']
+        print(f'{t}: {celkem} z {pocet}', flush=True)
+
+# Smazat cache a obnovit adresy hned po obsahu, ať je web vidět i před fotkami.
+print('Obsah hotový:', imp({'krok': 'hotovo'}), flush=True)
 
 soubory = export(co='soubory')
 zaklad = soubory['zaklad'].rstrip('/')
 print('Souborů:', len(soubory['soubory']), flush=True)
-for i, rel in enumerate(soubory['soubory'], 1):
+
+
+def stahni(rel):
     cil = os.path.join(SLOZKA, rel)
     if os.path.exists(cil):
-        continue
+        return
     os.makedirs(os.path.dirname(cil), exist_ok=True)
-    with open(cil, 'wb') as f:
-        f.write(get(zaklad + '/' + urllib.parse.quote(rel)))
-    if i % 500 == 0:
-        print(f'  staženo {i}', flush=True)
+    data = get(zaklad + '/' + urllib.parse.quote(rel))
+    with open(cil + '.part', 'wb') as f:
+        f.write(data)
+    os.replace(cil + '.part', cil)
 
-print('Hotovo:', imp({'krok': 'hotovo'}))
+
+from concurrent.futures import ThreadPoolExecutor
+with ThreadPoolExecutor(12) as ex:
+    for i, _ in enumerate(ex.map(stahni, soubory['soubory']), 1):
+        if i % 1000 == 0:
+            print(f'  staženo {i}', flush=True)
+print('Fotky stažené.', flush=True)

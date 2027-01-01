@@ -27,6 +27,10 @@ on:
       zdroj:
         description: Adresa testovacího webu, ze kterého se data přenášejí
         default: https://www.pension48.cz/bp
+      jen_fotky:
+        description: Obsah už je přenesený, přenést jen fotky
+        type: boolean
+        default: false
 
 concurrency:
   group: forpsi
@@ -128,6 +132,7 @@ jobs:
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           ZDROJ: ${{ inputs.zdroj }}
           ADRESA: ${{ inputs.adresa }}
+          BP_JEN_FOTKY: ${{ inputs.jen_fotky }}
         run: |
           export BP_TOKEN=$(php -r 'echo hash_hmac("sha256", "bp-prenos", getenv("DB_PASSWORD"));')
           python3 deploy/prenos.py "$ZDROJ" "$ADRESA" uploads

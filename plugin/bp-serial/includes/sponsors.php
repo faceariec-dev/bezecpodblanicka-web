@@ -186,7 +186,7 @@ function bp_sponsors_html( $args = array() ) {
 	$list = bp_get_sponsors();
 	$demo = false;
 	if ( ! $list ) {
-		if ( '1' !== (string) bp_setting( 'bp_sponzori_demo' ) && ! current_user_can( 'edit_pages' ) ) {
+		if ( '1' !== (string) bp_setting( 'bp_sponzori_demo' ) ) {
 			return '';
 		}
 		$list = bp_sponsor_placeholders();
