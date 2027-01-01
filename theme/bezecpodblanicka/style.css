@@ -112,6 +112,7 @@ nav.main .current-menu-item>a,nav.main .current-menu-ancestor>a,nav.main a[aria-
 .chip[aria-current=page],.chip[aria-pressed=true]{background:var(--forest);color:#fff}
 
 /* dlaždice závodů */
+.head.yr{margin:22px 0 10px;align-items:center}.head.yr h3{font-size:24px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:16px}
 .tile{position:relative;border-radius:var(--r);overflow:hidden;background:var(--surface);border:1px solid var(--line);display:flex;flex-direction:column;text-decoration:none}
 .tile .img{aspect-ratio:16/9;background:var(--forest) center/cover;position:relative}

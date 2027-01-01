@@ -136,11 +136,23 @@ foreach ( bp_season_years() as $y ) {
 <?php if ( $last ) : ?>
 <section class="wrap">
 	<div class="head"><h2>Poslední výsledky</h2><a class="chip g" href="<?php echo esc_url( bp_url( 'vysledky', $season ) ); ?>">Všechny výsledky a fotky <?php echo (int) $season; ?></a></div>
-	<div class="tiles">
-		<?php foreach ( $last as $r ) {
-			bpt_result_tile( $r );
-		} ?>
-	</div>
+	<?php
+	// Po ročnících, aby se letošní a loňské výsledky nepletly (Leoš 1. 1. 2027).
+	$by_year = array();
+	foreach ( $last as $r ) {
+		$by_year[ bp_race_year( $r->ID ) ][] = $r;
+	}
+	foreach ( $by_year as $y => $races ) :
+		if ( count( $by_year ) > 1 ) :
+			?>
+			<div class="head yr"><h3><?php echo (int) $y; ?></h3><?php if ( (int) $y !== (int) $season ) : ?><a class="chip g" href="<?php echo esc_url( bp_url( 'vysledky', $y ) ); ?>">Všechny výsledky a fotky <?php echo (int) $y; ?></a><?php endif; ?></div>
+		<?php endif; ?>
+		<div class="tiles">
+			<?php foreach ( $races as $r ) {
+				bpt_result_tile( $r );
+			} ?>
+		</div>
+	<?php endforeach; ?>
 </section>
 <?php endif; ?>
 
