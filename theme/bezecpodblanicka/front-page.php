@@ -141,15 +141,17 @@ foreach ( bp_season_years() as $y ) {
 	foreach ( $last as $r ) {
 		$by_year[ bp_race_year( $r->ID ) ][] = $r;
 	}
+	$first = true;
 	foreach ( $by_year as $y => $races ) :
 		$multi = count( $by_year ) > 1;
 		?>
-		<div class="head<?php echo $multi ? ' yr' : ''; ?>"><?php echo $multi ? '<h2>Výsledky ' . (int) $y . '</h2>' : '<h2>Poslední výsledky</h2>'; ?><a class="chip g" href="<?php echo esc_url( bp_url( 'vysledky', $y ) ); ?>">Všechny výsledky a fotky <?php echo (int) $y; ?></a></div>
+		<div class="head<?php echo $multi ? ' yr' : ''; ?>"<?php echo $first ? '' : ' style="margin-top:40px"'; ?>><?php echo $multi ? '<h2>Výsledky ' . (int) $y . '</h2>' : '<h2>Poslední výsledky</h2>'; ?><a class="chip g" href="<?php echo esc_url( bp_url( 'vysledky', $y ) ); ?>">Všechny výsledky a fotky <?php echo (int) $y; ?></a></div>
 		<div class="tiles">
 			<?php foreach ( $races as $r ) {
 				bpt_result_tile( $r );
 			} ?>
 		</div>
+		<?php $first = false; ?>
 	<?php endforeach; ?>
 </section>
 <?php endif; ?>
